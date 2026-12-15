@@ -1,0 +1,434 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+* {
+  scrollbar-color: var(--ring) transparent;
+  scrollbar-width: thin;
+}
+
+/* ---------- 配色 v2（2026-12）：冰蓝灰文字体系 + 调整版质量色阶 ----------
+   - 文字 / 底色 / 强调色：蓝灰体系，替代原中性黑白灰，提高背景上的文字辨识度
+   - 质量色阶「冰蓝 → 苔青 → 苔金 → 枫琥珀 → 玫红」：日夜分开取值，日间偏沉、夜间偏亮，
+     相邻档 OKLab 色差均 ≥ 11.6（原版「优/良」仅 10.3、「中/差」仅 9.8）
+   - 负载条与成功 / 警告 / 危险语义色与质量色阶同源（优 / 差 / 劣三档）
+   - 卡片毛玻璃（--glass-tint 黑白底色、模糊与饱和公式）保持原版不变
+   以上颜色均可被主题设置运行时覆盖（useTierColorOverrides），config-schema.json 的 fallback 与此同步 */
+:root {
+  --background: #edf2f5;
+  --foreground: #142e3c;
+  --card: #eef7fa;
+  --card-foreground: #142e3c;
+  --popover: #f5fafc;
+  --popover-foreground: #142e3c;
+  --primary: #087f95;
+  --primary-foreground: #ffffff;
+  --secondary: #e7eef2;
+  --secondary-foreground: #243746;
+  --muted: rgb(255 255 255 / 52%);
+  --muted-foreground: #243c49;
+  --accent: #e4f0f3;
+  --accent-foreground: #086f83;
+  /* 语义色：与质量色阶同源（成功 = 优、警告 = 差、危险 = 劣） */
+  --destructive: #bd505e;
+  --destructive-foreground: oklch(0.985 0 0);
+  --warning: #ca7829;
+  --warning-foreground: oklch(0.21 0.006 285.885);
+  --success: #0b86b8;
+  --success-foreground: oklch(0.985 0 0);
+  --info: #348b9c;
+  --info-foreground: oklch(0.985 0 0);
+  /* 三网质量色阶（日间）：优 冰蓝 / 良 苔青 / 中 苔金 / 差 枫琥珀 / 劣 玫红 */
+  --ping-excellent: #0b86b8;
+  --ping-fair: #349d79;
+  --ping-mid: #aba64e;
+  --ping-warn: #ca7829;
+  --ping-bad: #bd505e;
+  /* 三网「无数据」冷灰：独立于常规文字色，仅可被「三网颜色-无数据」覆盖 */
+  --ping-nodata: #899daa;
+  /* 负载条三档色：默认跟随语义色，可被主题设置运行时覆盖 */
+  --load-low: var(--success);
+  --load-mid: var(--warning);
+  --load-high: var(--destructive);
+  /* 上下行速率色：地球浮窗 / 卡片 / 列表 / 详情页流量条统一引用 */
+  --uplink: #087f95;
+  --downlink: #597fa2;
+  /* 地球统计气泡色（在线 / 离线）：地球视图、点状地图与节点状态点共用 */
+  --globe-online: #087f95;
+  --globe-offline: #bf4d58;
+  --border: #d8e3e9;
+  --input: #d8e3e9;
+  --ring: #348b9c;
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --radius: 0.625rem;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* 毛玻璃底色：浅色模式白、深色模式黑（.dark 覆盖），不偏任何主题色 */
+  --glass-tint: #ffffff;
+}
+
+.dark {
+  --background: #0d151d;
+  --foreground: #e4edf3;
+  --card: #17232e;
+  --card-foreground: #e4edf3;
+  --popover: #1c2b37;
+  --popover-foreground: #e4edf3;
+  --primary: #59bfd0;
+  --primary-foreground: #0d151d;
+  --secondary: #20323f;
+  --secondary-foreground: #e4edf3;
+  --muted: rgb(166 205 223 / 17%);
+  --muted-foreground: #c0d2dd;
+  --accent: #243c49;
+  --accent-foreground: #79cedb;
+  /* 语义色（夜间） */
+  --destructive: #e67886;
+  --destructive-foreground: oklch(0.985 0 0);
+  --warning: #ee9c55;
+  --warning-foreground: oklch(0.21 0.006 285.885);
+  --success: #45abda;
+  --success-foreground: oklch(0.985 0 0);
+  --info: #59bfd0;
+  --info-foreground: oklch(0.145 0.014 232);
+  /* 三网质量色阶（夜间） */
+  --ping-excellent: #45abda;
+  --ping-fair: #69c6a1;
+  --ping-mid: #d2ce7a;
+  --ping-warn: #ee9c55;
+  --ping-bad: #e67886;
+  --ping-nodata: #607889;
+  --uplink: #59bfd0;
+  --downlink: #8faed0;
+  --globe-online: #59bfd0;
+  --globe-offline: #de858b;
+  --border: #2b414f;
+  --input: #2b414f;
+  --ring: #477987;
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.72 0.13 210);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  /* 毛玻璃底色：深色模式用黑（浅色模式为 :root 的白） */
+  --glass-tint: #000000;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-ping-fair: var(--ping-fair);
+  --color-ping-excellent: var(--ping-excellent);
+  --color-load-low: var(--load-low);
+  --color-load-mid: var(--load-mid);
+  --color-load-high: var(--load-high);
+  --color-ping-mid: var(--ping-mid);
+  --color-ping-warn: var(--ping-warn);
+  --color-ping-bad: var(--ping-bad);
+  --color-ping-nodata: var(--ping-nodata);
+  --color-uplink: var(--uplink);
+  --color-downlink: var(--downlink);
+  --color-globe-online: var(--globe-online);
+  --color-globe-offline: var(--globe-offline);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --font-sans: var(--font-sans);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    font-family: var(--font-sans);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+
+  /* 入场 / 分组切换动画的 translateY 会让底部元素短暂伸出页面，内容恰好一屏时
+     撑出纵向滚动条、整页左移几像素。clip 只裁掉超出 #app 的部分：不建立滚动容器，
+     不影响 sticky，也不裁 fixed 元素（背景、回到顶部、弹窗） */
+  #app {
+    overflow: clip;
+  }
+}
+
+/* ---------- 日夜切换过渡（useThemeTransition，View Transitions） ----------
+   --theme-switch-duration：日夜切换的常规时长——旧 / 新画面交叉淡化、新背景图淡入、卡片底色过渡共用。
+   背景图未就绪时 useThemeTransition 把交叉淡化放慢，就绪后恢复常规速度从当前进度继续 */
+:root {
+  --theme-switch-duration: 300ms;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--theme-switch-duration);
+  animation-timing-function: ease;
+}
+
+/* 切换那一刻关掉全站过渡：视图过渡的新画面直接呈现终态；「减弱过渡动画」时一次性完成 */
+html.theme-switching-instant,
+html.theme-switching-instant *,
+html.theme-switching-instant *::before,
+html.theme-switching-instant *::after {
+  transition: none !important;
+}
+
+@layer utilities {
+  .flex-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .flex-between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .flex-col-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* ---------- 毛玻璃 v2（v1.2.7：基础半透明与毛玻璃效果分离） ----------
+   四个无量纲变量（0~100，由 useGlassEffect 写到 <html>）：
+   --base-summary / --frost-summary（头部组）、--base-node / --frost-node（节点组）。
+   - 基础遮罩：base%（默认 60，与旧版半透明卡片一致）
+   - 毛玻璃额外加深：frost × 25%（以 base 为起点，拉满 100 最多加 25pp），总遮罩封顶 95%
+   - hover：头部组 +8pp、节点组 +18pp（封顶 95%，--surface-hover-lift）——修复旧版「关闭时 hover 变实色、开启时 hover 无反馈」
+   - 模糊：frost × 0.4px（0~40px）；饱和度：100% + frost × 0.8%；仅 html[data-glass-*="1"]
+     （即 frost > 0）时挂 backdrop-filter，frost=0 零开销
+   - 磨砂噪点 / 边缘高光 / 投影随 frost 显现；frost=0 时不写 box-shadow，
+     避免压掉组件自带的 hover 辉光等阴影 utility
+   两个 surface 类恒挂在对应卡片上（非 @layer，胜过 Tailwind utilities 的 bg-card）。
+   ⚠️ 标准 backdrop-filter 必须包在 @supports 里：Tailwind v4 的 Lightning CSS 压缩时
+   会把同规则内等值的标准与 -webkit- 前缀声明去重只留源码顺序最后一条；源码若标准在前、
+   前缀在后，产物只剩 -webkit-，而 Chromium 不认该前缀 → 模糊整体失效。
+   @supports 包裹后两条声明分属不同规则，压缩后均保留（已用 Lightning CSS 实测验证）。
+
+   默认值（2026-12 起）：summaryBaseOpacity=60, summaryGlassIntensity=7,
+                        nodeBaseOpacity=60, nodeGlassIntensity=7 */
+.card-surface-summary {
+  --surface-base: var(--base-summary, 60);
+  --surface-frost: var(--frost-summary, 7);
+  --surface-hover-lift: 8;
+}
+
+/* 节点组 hover 加深 18pp（2026-12）：平时透出背景，指向时明显更易读；只改底色，不淡化文字 */
+.card-surface-node {
+  --surface-base: var(--base-node, 60);
+  --surface-frost: var(--frost-node, 7);
+  --surface-hover-lift: 18;
+}
+
+.card-surface-summary,
+.card-surface-node {
+  position: relative;
+  background: color-mix(
+    in srgb,
+    var(--glass-tint) calc(min(var(--surface-base) + var(--surface-frost) * 0.25, 95) * 1%),
+    transparent
+  );
+  transition: background-color var(--theme-switch-duration) ease;
+}
+
+.card-surface-summary:hover,
+.card-surface-node:hover {
+  background: color-mix(
+    in srgb,
+    var(--glass-tint) calc(min(var(--surface-base) + var(--surface-frost) * 0.25 + var(--surface-hover-lift), 95) * 1%),
+    transparent
+  );
+}
+
+html[data-glass-summary='1'] .card-surface-summary {
+  -webkit-backdrop-filter: blur(calc(var(--surface-frost) * 0.4px)) saturate(calc(100% + var(--surface-frost) * 0.8%));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / calc(var(--surface-frost) * 0.0025)),
+    0 8px 30px rgb(0 0 0 / calc(var(--surface-frost) * 0.0025));
+}
+
+html[data-glass-node='1'] .card-surface-node {
+  -webkit-backdrop-filter: blur(calc(var(--surface-frost) * 0.4px)) saturate(calc(100% + var(--surface-frost) * 0.8%));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / calc(var(--surface-frost) * 0.0025)),
+    0 8px 30px rgb(0 0 0 / calc(var(--surface-frost) * 0.0025));
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  html[data-glass-summary='1'] .card-surface-summary {
+    backdrop-filter: blur(calc(var(--surface-frost) * 0.4px)) saturate(calc(100% + var(--surface-frost) * 0.8%));
+  }
+
+  html[data-glass-node='1'] .card-surface-node {
+    backdrop-filter: blur(calc(var(--surface-frost) * 0.4px)) saturate(calc(100% + var(--surface-frost) * 0.8%));
+  }
+}
+
+.card-surface-summary::before,
+.card-surface-node::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: calc(var(--surface-frost) * 0.0005);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 120px 120px;
+}
+
+/* ---------- 全站毛玻璃（2026-12）：与卡片同一公式（blur = frost × 0.4px，saturate = 100% + frost × 0.8%），不含底色 ----------
+   底色由各元素自带的 bg-* 决定。头部区域（顶栏、访客卡、地球浮窗与图例）随「头部卡片毛玻璃」的毛玻璃效果，
+   其余（切换标签、提示框、弹窗遮罩等）随「节点卡片毛玻璃」；对应组的毛玻璃效果为 0 时不模糊。
+   ECharts 提示框用内联样式，直接引用 --glass-filter-* 变量。@supports 包裹原因同上（Lightning CSS 去重） */
+:root {
+  --glass-filter-summary: none;
+  --glass-filter-node: none;
+}
+
+html[data-glass-summary='1'] {
+  --glass-filter-summary: blur(calc(var(--frost-summary, 7) * 0.4px))
+    saturate(calc(100% + var(--frost-summary, 7) * 0.8%));
+}
+
+html[data-glass-node='1'] {
+  --glass-filter-node: blur(calc(var(--frost-node, 7) * 0.4px)) saturate(calc(100% + var(--frost-node, 7) * 0.8%));
+}
+
+.glass-blur-summary {
+  -webkit-backdrop-filter: var(--glass-filter-summary);
+}
+
+.glass-blur-node {
+  -webkit-backdrop-filter: var(--glass-filter-node);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .glass-blur-summary {
+    backdrop-filter: var(--glass-filter-summary);
+  }
+
+  .glass-blur-node {
+    backdrop-filter: var(--glass-filter-node);
+  }
+}
+
+/* ---------- 文字与细节（2026-12，配色 v2 配套） ---------- */
+/* 数字等宽排列，实时刷新时数值不左右跳动 */
+body {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 头部统计卡角标图标：常态用次要文字色淡显，hover 时显出 */
+.card-surface-summary .text-slate-500\/20 {
+  color: var(--muted-foreground);
+  opacity: 0.45;
+  transition: opacity 0.25s ease;
+}
+
+.card-surface-summary:hover .text-slate-500\/20 {
+  opacity: 0.9;
+}
+
+/* 节点卡片：粗体降到 650，标题更清晰而不发闷 */
+.node-card .font-bold {
+  font-weight: 650;
+}
+
+/* 节点状态点：跟随地球在线 / 离线色；扩散动画改为静态光晕，减少满屏闪动 */
+.node-card .bg-cyan-500 {
+  background-color: var(--globe-online);
+}
+
+.node-card .bg-red-600 {
+  background-color: var(--globe-offline);
+}
+
+.node-card .animate-ping {
+  animation: none;
+  opacity: 0.16;
+  box-shadow: 0 0 0 3px currentColor;
+  color: var(--globe-online);
+}
+
+.node-card .animate-ping.bg-red-600 {
+  color: var(--globe-offline);
+}
+
+.node-card .text-red-500,
+.node-card .text-red-600 {
+  color: var(--globe-offline);
+}
+
+/* 工具栏选中态：分组标签与视图切换按钮统一用强调色 */
+.node-info [role='tab'][data-state='active'],
+.node-info .search > button[class*='!text-cyan'] {
+  color: var(--accent-foreground) !important;
+  background: var(--accent) !important;
+}
+
+/* 键盘焦点描边 */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* 卡片描边（主题设置「卡片描边」，useGlassEffect 写 html[data-card-outline]）：
+   1px 内描边，取强调色低透明度——日间深青、夜间冰青；outline 不占布局，也不与 hover 光晕的 box-shadow 冲突 */
+:root {
+  --card-outline-color: rgb(8 127 149 / 18%);
+}
+
+.dark {
+  --card-outline-color: rgb(121 206 219 / 20%);
+}
+
+html[data-card-outline='1'] .card-surface-summary,
+html[data-card-outline='1'] .card-surface-node {
+  outline: 1px solid var(--card-outline-color);
+  outline-offset: -1px;
+}

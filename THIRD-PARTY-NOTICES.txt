@@ -1,0 +1,26 @@
+Komari Black Ice
+
+Black Ice is derived from Tokinx/komari-theme-emerald (MIT).
+https://github.com/Tokinx/komari-theme-emerald
+The upstream and Black Ice copyright notices are in LICENSE.txt.
+
+The configuration panel embeds Pickr 1.9.1 by Simon Reinisch (MIT).
+https://github.com/Simonwep/pickr
+See Pickr-LICENSE.txt.
+
+Black Ice modifies cobe 2.0.1 by Shu Ding (MIT) to support per-arc opacity.
+The source patch is in patches/cobe@2.0.1.patch.
+
+The installed theme contains the original license and notice files of the
+bundled JavaScript and CSS packages in versioned folders under dist/licenses.
+Apache ECharts includes additional notices in NOTICE and licenses/LICENSE-d3.
+
+Icon sets requested on demand via Iconify
+IconPark Outline by ByteDance (Apache-2.0) https://github.com/bytedance/IconPark
+Carbon by IBM (Apache-2.0) https://github.com/carbon-design-system/carbon
+Lucide by Lucide Contributors (ISC and MIT) https://github.com/lucide-icons/lucide
+Tabler Icons by Paweł Kuna (MIT) https://github.com/tabler/tabler-icons
+
+The optional map loads geographic data from apache/echarts-www at runtime.
+Country flags and operating system logos are served by the Komari host.
+Third-party names, marks and artwork remain subject to their respective terms.

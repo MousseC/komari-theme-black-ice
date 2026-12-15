@@ -1,0 +1,2681 @@
+<!doctype html>
+<!--
+  ⚠️ 此文件由 scripts/build-manifest.py 从 admin/config-raw.template.html 自动生成
+  ⚠️ 请勿直接修改此文件，所有修改都会在下次构建时被覆盖
+  ⚠️ 如需修改配置面板，请编辑 admin/config-raw.template.html 然后运行 python scripts/build-manifest.py
+-->
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BlackIce 主题设置</title>
+    <style>
+      __PICKR_CSS__
+    </style>
+    <style>
+      :root {
+        --bg: #f4f6f8;
+        --panel: #ffffff;
+        --panel-2: #f7f9fa;
+        --border: #e4e8ec;
+        --border-strong: #cfd6dd;
+        --fg: #1b2430;
+        --fg-dim: #6a7683;
+        --fg-faint: #9aa5b1;
+        /* 主色调 = 白日模式「三网质量-优」颜色（未自定义时为默认 #0b86b8），JS 按当前设置覆盖 --accent */
+        --accent: #0b86b8;
+        --accent-hover: color-mix(in srgb, var(--accent) 86%, black);
+        --accent-soft: color-mix(in srgb, var(--accent) 9%, transparent);
+        --accent-soft-2: color-mix(in srgb, var(--accent) 18%, transparent);
+        --accent-shadow: color-mix(in srgb, var(--accent) 30%, transparent);
+        --danger: #d43c3c;
+        --ok: #1f8a70;
+        --radius: 12px;
+        --radius-sm: 8px;
+        --shadow: 0 1px 2px rgba(27, 36, 48, 0.04), 0 1px 6px rgba(27, 36, 48, 0.05);
+        --shadow-lift: 0 4px 14px rgba(27, 36, 48, 0.1);
+        font-size: 14px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        padding: 0 0 96px;
+        background:
+          radial-gradient(1200px 400px at 80% -180px, color-mix(in srgb, var(--accent) 6%, transparent), transparent),
+          var(--bg);
+        color: var(--fg);
+        font-family:
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          'PingFang SC',
+          'Microsoft YaHei',
+          sans-serif;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 0 20px 46px;
+      }
+
+      /* ---------- 顶部标题 ---------- */
+      header.top {
+        padding: 26px 0 14px;
+      }
+      header.top h1 {
+        font-size: 21px;
+        margin: 0 0 4px;
+        font-weight: 650;
+        letter-spacing: 0.2px;
+      }
+      header.top h1 .tag {
+        font-size: 11px;
+        font-weight: 500;
+        vertical-align: 3px;
+        margin-left: 8px;
+        color: var(--accent);
+        background: var(--accent-soft);
+        padding: 2px 9px;
+        border-radius: 999px;
+        border: 1px solid var(--accent-soft-2);
+      }
+      header.top p {
+        margin: 0;
+        color: var(--fg-dim);
+        font-size: 13px;
+      }
+
+      /* ---------- 吸顶导航（右侧带保存按钮） ---------- */
+      nav.topnav {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
+        margin: 0 -20px;
+        padding: 8px 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .nav-links {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        flex: 1;
+        min-width: 0;
+      }
+      .nav-links::-webkit-scrollbar {
+        display: none;
+      }
+      .nav-links a {
+        flex: none;
+        text-decoration: none;
+        color: var(--fg-dim);
+        font-size: 13px;
+        font-weight: 500;
+        padding: 5px 14px;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        transition: all 0.15s ease;
+        white-space: nowrap;
+      }
+      .nav-links a:hover {
+        color: var(--accent);
+        background: var(--accent-soft);
+      }
+      .nav-links a.active {
+        color: #fff;
+        background: var(--accent);
+        border-color: var(--accent);
+        box-shadow: 0 2px 8px var(--accent-shadow);
+      }
+      button.btn.nav-save {
+        flex: none;
+        padding: 5px 14px;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.55;
+        border: 1px solid var(--accent);
+        border-radius: 999px;
+      }
+
+      /* ---------- 分组 ---------- */
+      section.group {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        margin-top: 18px;
+        overflow: hidden;
+        scroll-margin-top: 64px; /* 吸顶导航高度，scrollIntoView 后分组标题不被遮挡 */
+      }
+      .group-head {
+        padding: 16px 20px 4px;
+      }
+      .group-head h2 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 650;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .group-head h2::before {
+        content: '';
+        width: 4px;
+        height: 16px;
+        border-radius: 2px;
+        background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 55%, white));
+        flex: none;
+      }
+      .group-head .gdesc {
+        color: var(--fg-dim);
+        font-size: 12.5px;
+        margin: 3px 0 0 13px;
+      }
+      .group-body {
+        padding: 8px 20px 18px;
+      }
+
+      .item {
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(27, 36, 48, 0.06);
+      }
+      .item:last-child {
+        border-bottom: none;
+      }
+      .item-label {
+        font-weight: 550;
+        margin-bottom: 3px;
+        font-size: 13.5px;
+      }
+      .item-help {
+        color: var(--fg-dim);
+        font-size: 12.5px;
+        margin-bottom: 8px;
+      }
+
+      /* ---------- 标题行：文字在左、开关在右（普通开关与折叠开关共用，保证位置一致） ---------- */
+      .hrow {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .hrow .htexts {
+        flex: 1;
+        min-width: 0;
+      }
+      .hrow .htexts .item-help {
+        margin-bottom: 0;
+      }
+
+      input[type='text'],
+      input[type='number'],
+      textarea,
+      select {
+        background: var(--panel);
+        color: var(--fg);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        padding: 7px 11px;
+        font-size: 13.5px;
+        font-family: inherit;
+        outline: none;
+        min-width: 0;
+        transition:
+          border-color 0.15s ease,
+          box-shadow 0.15s ease;
+      }
+      input[type='text'] {
+        width: 100%;
+        max-width: 480px;
+      }
+      input[type='number'] {
+        width: 110px;
+      }
+      textarea {
+        width: 100%;
+        max-width: 640px;
+        min-height: 90px;
+        resize: vertical;
+      }
+      input:focus,
+      textarea:focus,
+      select:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+      }
+      input.invalid,
+      textarea.invalid {
+        border-color: var(--danger);
+      }
+
+      /* ---------- 开关 ---------- */
+      .switch {
+        position: relative;
+        display: inline-block;
+        width: 42px;
+        height: 23px;
+        flex: none;
+      }
+      .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .switch .slider {
+        position: absolute;
+        inset: 0;
+        background: var(--border-strong);
+        border-radius: 999px;
+        transition: background 0.2s;
+        cursor: pointer;
+      }
+      .switch .slider::before {
+        content: '';
+        position: absolute;
+        width: 17px;
+        height: 17px;
+        left: 3px;
+        top: 3px;
+        background: #fff;
+        border-radius: 50%;
+        transition: all 0.2s;
+        box-shadow: 0 1px 3px rgba(27, 36, 48, 0.25);
+      }
+      .switch input:checked + .slider {
+        background: var(--accent);
+      }
+      .switch input:checked + .slider::before {
+        transform: translateX(19px);
+      }
+
+      /* ---------- 折叠开关（与普通项平级、无外框；展开后内容区背景灰一点作区分） ---------- */
+      .toggle-card {
+        border-bottom: 1px solid rgba(27, 36, 48, 0.06);
+      }
+      .toggle-card:last-child {
+        border-bottom: none;
+      }
+      .toggle-head {
+        padding: 12px 0;
+        user-select: none;
+      }
+      .toggle-outer {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .toggle-card.on .toggle-outer {
+        grid-template-rows: 1fr;
+      }
+      .toggle-inner {
+        overflow: hidden;
+        min-height: 0;
+      }
+      .toggle-body {
+        padding: 6px 14px 12px;
+        margin: 0 0 14px;
+        border-radius: 10px;
+        opacity: 0;
+        transform: translateY(-6px);
+        transition:
+          opacity 0.22s ease 0.02s,
+          transform 0.22s ease 0.02s;
+      }
+      .toggle-card.on .toggle-body {
+        opacity: 1;
+        transform: none;
+        background: var(--panel-2);
+      }
+
+      /* ---------- 颜色项 ---------- */
+      .color-btn {
+        width: 34px;
+        height: 34px;
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--panel);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        color: var(--fg-dim);
+        padding: 0;
+        transition: all 0.15s ease;
+      }
+      .color-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: var(--accent-soft);
+        transform: translateY(-1px);
+      }
+      .color-btn svg {
+        width: 17px;
+        height: 17px;
+        display: block;
+      }
+      .color-text {
+        width: 170px !important;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12.5px !important;
+      }
+      .color-swatch {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        flex: none;
+        border: 1px solid var(--border-strong);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+      }
+      /* pickr 自带按钮（挂载点内的色块）隐藏：只用我们的滴管按钮唤起 */
+      .pickr {
+        display: block;
+        width: 0;
+        height: 0;
+        overflow: hidden;
+        flex: none;
+      }
+      /* 输入框内右侧的一键清空小叉（空心圆圈内小叉，灰色） */
+      .input-x-wrap {
+        position: relative;
+        display: inline-flex;
+        flex: none;
+      }
+      .input-x-wrap .color-text {
+        padding-right: 27px;
+      }
+      .clear-x {
+        position: absolute;
+        right: 6px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 17px;
+        height: 17px;
+        border-radius: 50%;
+        border: 1.2px solid var(--fg-faint);
+        background: transparent;
+        color: var(--fg-faint);
+        cursor: pointer;
+        padding: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+      }
+      .clear-x:hover {
+        border-color: var(--fg-dim);
+        color: var(--fg-dim);
+        background: var(--accent-soft);
+      }
+      .clear-x svg {
+        width: 8px;
+        height: 8px;
+        display: block;
+      }
+      .input-x-wrap.has-val .clear-x {
+        display: flex;
+      }
+
+      /* ---------- 颜色两栏（浅色 / 深色） ---------- */
+      .cp-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .cp-table th {
+        text-align: left;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--fg-dim);
+        padding: 4px 8px;
+        border-bottom: 1px solid var(--border);
+      }
+      .cp-table th:first-child {
+        width: 118px;
+      }
+      .cp-table td {
+        padding: 7px 8px;
+        border-bottom: 1px solid rgba(27, 36, 48, 0.05);
+        vertical-align: middle;
+      }
+      .cp-table tr:last-child td {
+        border-bottom: none;
+      }
+      .cp-label {
+        font-size: 13px;
+        font-weight: 550;
+        color: var(--fg);
+      }
+      .cp-cell {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+        position: relative;
+      }
+      /* pickr 挂载点：绝对定位脱离 flex 流，避免作为 0 宽 flex 项在点过滴管后多出一个 gap */
+      .cp-cell > .pickr-mount {
+        position: absolute;
+        left: 0;
+        top: 100%;
+        width: 0;
+        height: 0;
+      }
+
+      /* ---------- 阈值单行多栏 + 档位可视化 ---------- */
+      .th-row {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        padding: 9px 0;
+        flex-wrap: wrap;
+      }
+      .th-row + .th-row {
+        border-top: 1px dashed var(--border);
+      }
+      .th-label {
+        flex: none;
+        width: 118px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--fg-dim);
+        padding-top: 9px;
+      }
+      .th-cells {
+        display: flex;
+        gap: 10px;
+        flex: 1;
+        flex-wrap: wrap;
+      }
+      .th-cell {
+        flex: 1;
+        min-width: 130px;
+      }
+      .th-cell .cell-name {
+        font-size: 12px;
+        color: var(--fg-dim);
+        margin-bottom: 4px;
+      }
+      .th-cell input[type='number'] {
+        width: 100%;
+      }
+      .th-viz {
+        flex-basis: 100%;
+        margin-top: 4px;
+      }
+      .th-viz .viz-title {
+        font-size: 11.5px;
+        color: var(--fg-faint);
+        margin-bottom: 5px;
+      }
+      .th-bar {
+        display: flex;
+        height: 10px;
+        border-radius: 5px;
+        overflow: hidden;
+        background: var(--border);
+      }
+      .th-bar .seg {
+        height: 100%;
+        min-width: 2px;
+        transition: width 0.15s ease;
+      }
+      .th-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px 16px;
+        margin-top: 7px;
+      }
+      .th-legend .lg {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11.5px;
+        color: var(--fg-dim);
+        white-space: nowrap;
+      }
+      .th-legend .lg i {
+        width: 9px;
+        height: 9px;
+        border-radius: 3px;
+        flex: none;
+      }
+      .th-legend .lg b {
+        font-weight: 600;
+        color: var(--fg);
+      }
+
+      /* ---------- 卡片点选（默认收起，点击展开） ---------- */
+      .collapse-card {
+        border-bottom: 1px solid rgba(27, 36, 48, 0.06);
+      }
+      .collapse-card:last-child {
+        border-bottom: none;
+      }
+      .collapse-head {
+        padding: 12px 0;
+        cursor: pointer;
+        user-select: none;
+      }
+      .collapse-head .caret {
+        order: 3;
+        flex: none;
+        width: 15px;
+        height: 15px;
+        color: var(--fg-faint);
+        transition: transform 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .collapse-head .caret svg {
+        width: 14px;
+        height: 14px;
+        display: block;
+      }
+      .collapse-card.open .caret {
+        transform: rotate(90deg);
+      }
+      .collapse-head .csummary {
+        order: 2;
+        color: var(--fg-faint);
+        font-size: 12px;
+        flex: none;
+        margin-left: auto;
+      }
+      .collapse-outer {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .collapse-card.open .collapse-outer {
+        grid-template-rows: 1fr;
+      }
+      .collapse-inner {
+        overflow: hidden;
+        min-height: 0;
+      }
+      .collapse-body {
+        padding: 2px 0 14px;
+        opacity: 0;
+        transform: translateY(-6px);
+        transition:
+          opacity 0.22s ease 0.02s,
+          transform 0.22s ease 0.02s;
+      }
+      .collapse-card.open .collapse-body {
+        opacity: 1;
+        transform: none;
+      }
+
+      .cpick-preview {
+        display: flex;
+        gap: 14px;
+        margin-bottom: 14px;
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 14px;
+        overflow-x: auto;
+      }
+      .cpick-pane {
+        flex: 1;
+        min-width: 0;
+      }
+      .cpick-pane .pane-title {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--fg-faint);
+        margin-bottom: 8px;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        white-space: nowrap;
+      }
+      .cpick-pane .pane-title svg {
+        width: 13px;
+        height: 13px;
+        flex: none;
+      }
+      /* 桌面端：列数按首页实现规则动态设定（1-6 张一行 N 个，>=7 张一行 4 个） */
+      .desk-cards {
+        display: grid;
+        gap: 6px;
+      }
+      .desk-cards .mini {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 5px 9px;
+        font-size: 11px;
+        color: var(--fg);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .desk-cards .mini b {
+        font-weight: 600;
+        color: var(--accent);
+      }
+      .desk-cards .mini .dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--accent);
+        flex: none;
+      }
+      /* 移动端：能被 3 整除一行 3 张，其次能被 2 整除一行 2 张，否则 3 张 */
+      .mobile-frame {
+        max-width: 210px;
+        border: 1.5px solid var(--border-strong);
+        border-radius: 16px;
+        padding: 10px 9px 12px;
+        background: var(--panel);
+      }
+      .mobile-frame .mnotch {
+        width: 44px;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--border-strong);
+        margin: 0 auto 9px;
+      }
+      .mobile-frame .mrow {
+        display: grid;
+        gap: 6px;
+      }
+      .mobile-frame .mini {
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 5px 6px;
+        font-size: 10.5px;
+        color: var(--fg);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .mobile-frame .mini b {
+        font-weight: 600;
+        color: var(--accent);
+      }
+      .cpick-empty {
+        color: var(--fg-faint);
+        font-size: 12px;
+        padding: 18px 4px;
+        text-align: center;
+      }
+      .chip-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+        gap: 7px;
+      }
+      /* 折叠区内的网格：外层 .collapse-inner overflow:hidden（折叠动画所需），
+         给 -7px 序号角标留出顶部与左侧空间，避免首行首列角标被裁切 */
+      .collapse-body .chip-grid {
+        padding: 8px 0 0 8px;
+      }
+      .chip {
+        position: relative;
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: var(--panel);
+        padding: 8px 8px 7px;
+        cursor: pointer;
+        user-select: none;
+        text-align: center;
+        font-size: 12.5px;
+        color: var(--fg-faint);
+        transition: all 0.15s ease;
+        line-height: 1.35;
+      }
+      /* 文本省略放在内层 span 上；.chip 本身不裁剪，保证序号角标可完整露出 */
+      .chip > span:not(.ord):not(.def) {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .chip:hover {
+        border-color: var(--accent-soft-2);
+        color: var(--fg-dim);
+      }
+      .chip.on {
+        border-color: var(--accent);
+        color: var(--fg);
+        background: var(--accent-soft);
+        font-weight: 550;
+      }
+      .chip .ord {
+        position: absolute;
+        top: -7px;
+        left: -7px;
+        z-index: 2;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: #fff;
+        font-size: 10.5px;
+        font-weight: 700;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 1px 4px var(--accent-shadow);
+      }
+      .chip.on .ord {
+        display: flex;
+      }
+      /* 已存储但当前不存在的节点：虚线红框警示，点击可移除 */
+      .chip.unknown {
+        border-style: dashed;
+        border-color: var(--danger);
+        color: var(--danger);
+      }
+
+      /* ---------- 下拉改单行平铺选项（默认排第一） ---------- */
+      .seg-row {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+      .seg-chip {
+        padding: 6px 14px;
+        /* 单行布局：默认标签在前、选项文本在后，整体不换行 */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 30px;
+      }
+      .seg-chip .def {
+        order: -1;
+        flex: none;
+        font-size: 10px;
+        color: var(--fg-faint);
+        margin-right: 5px;
+      }
+      .seg-chip.on .def {
+        color: var(--accent);
+      }
+
+      /* ---------- 毛玻璃组（v1.2.7）：滑条 + 预览样式，供 renderGlassGroup 的两个默认折叠组件复用 ---------- */
+      /* 拖动条行：紧凑排列，与开关、输入框等选项的行高协调 */
+      .glass-slider-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 2px 2px 0;
+      }
+      input[type='range'].glass-range {
+        flex: 1;
+        -webkit-appearance: none;
+        appearance: none;
+        height: 4px;
+        border-radius: 2px;
+        background: linear-gradient(to right, var(--accent) var(--fill, 0%), var(--border) var(--fill, 0%));
+        outline: none;
+        cursor: pointer;
+      }
+      .glass-range::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fff;
+        border: 2px solid var(--accent);
+        box-shadow: 0 1px 4px var(--accent-shadow);
+        cursor: pointer;
+      }
+      .glass-range::-moz-range-thumb {
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        background: #fff;
+        border: 2px solid var(--accent);
+        cursor: pointer;
+      }
+      .glass-val {
+        flex: none;
+        min-width: 72px;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+        font-size: 12px;
+        color: var(--fg-dim);
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 2px 8px;
+      }
+      .glass-scale {
+        display: flex;
+        justify-content: space-between;
+        color: var(--fg-faint);
+        font-size: 10.5px;
+        line-height: 1.2;
+        padding: 3px 2px 0;
+      }
+      /* v1.2.12：滑块数字改为可编辑输入框，隐藏原生步进按钮 */
+      input.glass-val {
+        appearance: textfield;
+        -moz-appearance: textfield;
+      }
+      input.glass-val::-webkit-outer-spin-button,
+      input.glass-val::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+      input.glass-val:focus {
+        border-color: var(--accent);
+        outline: none;
+      }
+      /* v1.2.12：百分比滑动条（背景遮罩强度 / 连线不透明度 / 连线亮起概率） */
+      .glass-body > div + div {
+        margin-top: 10px;
+      }
+      .pct-block {
+        padding: 0;
+      }
+      .pct-val {
+        flex: none;
+        min-width: 52px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        font-size: 12px;
+        color: var(--fg-dim);
+      }
+      /* 背景遮罩预览：过中心的斜线（竖直方向顺时针转 35°，固定角度，不随预览框宽度变化）
+         把预览框分成中心对称的两半：左上 = 浅色模式背景 + 白遮罩，右下 = 深色模式背景 + 黑遮罩。
+         --bgmask-dx = 半高 × tan35° = 90px × 0.700 ≈ 63px，是斜线在顶边 / 底边相对中线的水平偏移 */
+      .bgmask-preview {
+        --bgmask-dx: 63px;
+        position: relative;
+        margin-top: 10px;
+        height: 180px;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        overflow: hidden;
+        background: #6e8296;
+      }
+      .bgmask-half {
+        position: absolute;
+        inset: 0;
+      }
+      .bgmask-half.light {
+        clip-path: polygon(0 0, calc(50% + var(--bgmask-dx)) 0, calc(50% - var(--bgmask-dx)) 100%, 0 100%);
+      }
+      .bgmask-half.dark {
+        clip-path: polygon(calc(50% + var(--bgmask-dx)) 0, 100% 0, 100% 100%, calc(50% - var(--bgmask-dx)) 100%);
+      }
+      .bgmask-img,
+      .bgmask-veil {
+        position: absolute;
+        inset: 0;
+      }
+      .bgmask-img {
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+      }
+      .bgmask-tag {
+        position: absolute;
+        z-index: 1;
+        font-size: 10.5px;
+        line-height: 1;
+        padding: 4px 8px;
+        border-radius: 99px;
+        background: rgb(0 0 0 / 0.45);
+        color: #fff;
+        pointer-events: none;
+      }
+      .bgmask-tag.light {
+        top: 8px;
+        left: 10px;
+      }
+      .bgmask-tag.dark {
+        right: 10px;
+        bottom: 8px;
+      }
+      .bgmask-source {
+        margin-top: 6px;
+        font-size: 11.5px;
+        color: var(--fg-dim);
+      }
+      /* 背景层的磨砂噪点（背景毛玻璃效果，与前台 .background-grain 相同） */
+      .bgmask-grain {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+        background-size: 120px 120px;
+      }
+      /* 卡片毛玻璃预览：与背景遮罩预览同一套实时背景与 35° 斜线分割（半高 115px × tan35° ≈ 80px），
+         两半各放一张同位置的仿真卡片：左上浅色模式（白底色），右下深色模式（黑底色） */
+      .glass-preview {
+        --bgmask-dx: 80px;
+        position: relative;
+        margin-top: 0;
+        height: 230px;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        overflow: hidden;
+        background: #6e8296;
+      }
+      .gp-card {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        border-radius: 8px;
+        isolation: isolate;
+        font-variant-numeric: tabular-nums;
+        color: var(--gp-fg);
+        /* 底色 / 模糊 / 饱和 / 阴影 / 噪点 / 描边由 JS 按滑块与开关实时写入 */
+      }
+      .gp-card.light {
+        --gp-fg: #142e3c;
+        --gp-muted: #243c49;
+        --gp-track: rgb(20 46 60 / 0.12);
+        --gp-low: #0b86b8;
+        --gp-mid: #ca7829;
+      }
+      .gp-card.dark {
+        --gp-fg: #e4edf3;
+        --gp-muted: #c0d2dd;
+        --gp-track: rgb(228 237 243 / 0.14);
+        --gp-low: #45abda;
+        --gp-mid: #ee9c55;
+      }
+      .gp-card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        z-index: -1;
+        opacity: var(--glass-noise, 0);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+        background-size: 120px 120px;
+      }
+      .gp-muted {
+        color: var(--gp-muted);
+      }
+      /* 头部统计卡：左上标签、右上图标、底部大号数值 + 单位 */
+      .gp-card.summary {
+        width: 200px;
+        height: 92px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .gp-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .gp-label {
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+      }
+      .gp-icon {
+        width: 18px;
+        height: 18px;
+        border-radius: 5px;
+        border: 2px solid currentColor;
+        opacity: 0.2;
+      }
+      .gp-value {
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -0.02em;
+      }
+      .gp-unit {
+        font-size: 12px;
+        font-weight: 500;
+        margin-left: 4px;
+      }
+      /* 节点卡：状态点 + 名称，下方两列负载指标 */
+      .gp-card.node {
+        width: 290px;
+        padding: 14px 16px;
+      }
+      .gp-name {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 12px;
+      }
+      .gp-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #06b6d4;
+        box-shadow: 0 0 6px #06b6d4;
+      }
+      .gp-metrics {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 12px;
+      }
+      .gp-metric .gp-row {
+        font-size: 12px;
+        margin-bottom: 4px;
+      }
+      .gp-bar {
+        height: 4px;
+        border-radius: 2px;
+        background: var(--gp-track);
+        overflow: hidden;
+      }
+      .gp-bar > i {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--gp-low);
+      }
+      .gp-bar > i.mid {
+        background: var(--gp-mid);
+      }
+
+      /* ---------- 按钮 / 保存栏 / toast ---------- */
+      button.btn {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: var(--radius-sm);
+        padding: 8px 24px;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        box-shadow: 0 2px 8px var(--accent-shadow);
+        transition: all 0.15s ease;
+      }
+      button.btn:hover {
+        background: var(--accent-hover);
+        transform: translateY(-1px);
+      }
+      button.btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        transform: none;
+      }
+      button.btn.ghost {
+        background: transparent;
+        color: var(--fg-dim);
+        border: 1px solid var(--border-strong);
+        box-shadow: none;
+        font-weight: 500;
+      }
+      button.btn.ghost:hover {
+        color: var(--accent);
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      #toast {
+        position: fixed;
+        top: 18px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-10px);
+        background: var(--panel);
+        border: 1px solid var(--ok);
+        color: var(--ok);
+        padding: 9px 22px;
+        border-radius: var(--radius-sm);
+        font-size: 13.5px;
+        box-shadow: var(--shadow-lift);
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.25s ease;
+        z-index: 99;
+      }
+      #toast.err {
+        border-color: var(--danger);
+        color: var(--danger);
+      }
+      #toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      .loading {
+        color: var(--fg-dim);
+        text-align: center;
+        padding: 60px 0;
+      }
+      /* pickr 弹层压过吸顶导航 */
+      .pcr-app.visible {
+        z-index: 100;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <h1>BlackIce 主题设置</h1>
+      </header>
+
+      <nav class="topnav">
+        <div class="nav-links" id="topnav"></div>
+        <button class="btn nav-save" id="btn-save-nav" type="button">保存设置</button>
+      </nav>
+
+      <div id="app"><div class="loading">正在读取当前配置…</div></div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+      __PICKR_JS__
+    </script>
+    <script>
+      'use strict'
+
+      var THEME_SHORT = 'BlackIce'
+      var SCHEMA = __SCHEMA_JSON__
+
+      /* ---------- 工具 ---------- */
+      function el(tag, attrs, children) {
+        var node = document.createElement(tag)
+        attrs = attrs || {}
+        Object.keys(attrs).forEach(function (k) {
+          if (k === 'class') node.className = attrs[k]
+          else if (k === 'text') node.textContent = attrs[k]
+          else if (k === 'html') node.innerHTML = attrs[k]
+          else if (k.slice(0, 2) === 'on') node.addEventListener(k.slice(2), attrs[k])
+          else node.setAttribute(k, attrs[k])
+        })
+        ;(children || []).forEach(function (c) {
+          if (c) node.appendChild(c)
+        })
+        return node
+      }
+      function toast(msg, isErr) {
+        var t = document.getElementById('toast')
+        t.textContent = msg
+        t.className = isErr ? 'err show' : 'show'
+        clearTimeout(t._timer)
+        t._timer = setTimeout(function () {
+          t.className = ''
+        }, 2800)
+      }
+      function isColorValue(v) {
+        var s = document.createElement('span')
+        s.style.color = ''
+        s.style.color = v
+        return !!s.style.color
+      }
+      function hexOrNull(v) {
+        return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(v || '') ? v : null
+      }
+      function stripMode(name) {
+        return name.replace(/（浅色模式）|（深色模式）/g, '')
+      }
+
+      /* ---------- 主色调：跟随白日模式「三网质量-优」颜色 ---------- */
+      var ACCENT_KEY = 'pingColorExcellentLight'
+      var ACCENT_FALLBACK = '#0b86b8'
+      function applyAccent(v) {
+        var accent = typeof v === 'string' && v.trim() && isColorValue(v.trim()) ? v.trim() : ACCENT_FALLBACK
+        document.documentElement.style.setProperty('--accent', accent)
+      }
+
+      /* ---------- 开关联动 / 依赖显隐 ---------- */
+      var liveValues = {}
+      /* depends：单个条件 {key, value} 或条件数组（全部满足才显示）；value 可为单值或取值数组（命中其一即可） */
+      function setDepends(node, depends) {
+        if (!depends) return
+        var conds = (Array.isArray(depends) ? depends : [depends])
+          .filter(function (d) {
+            return d && d.key
+          })
+          .map(function (d) {
+            return { key: d.key, values: (Array.isArray(d.value) ? d.value : [d.value]).map(String) }
+          })
+        if (conds.length) node.setAttribute('data-dep', JSON.stringify(conds))
+      }
+      function refreshDepends() {
+        var nodes = document.querySelectorAll('[data-dep]')
+        for (var i = 0; i < nodes.length; i++) {
+          var conds = JSON.parse(nodes[i].getAttribute('data-dep'))
+          var ok = conds.every(function (c) {
+            return c.values.indexOf(String(liveValues[c.key])) >= 0
+          })
+          nodes[i].style.display = ok ? '' : 'none'
+        }
+      }
+
+      /* ---------- 颜色输入注册表 + 档位可视化刷新 ---------- */
+      var colorInputs = {}
+      var vizUpdaters = []
+      function refreshAllViz() {
+        vizUpdaters.forEach(function (fn) {
+          fn()
+        })
+      }
+      function liveColor(key, fb) {
+        var inp = colorInputs[key]
+        var v = inp ? inp.value.trim() : ''
+        return v && isColorValue(v) ? v : fb
+      }
+
+      /* ---------- 读取 ---------- */
+      function fetchCurrentSettings() {
+        return fetch('/api/public', { credentials: 'same-origin', cache: 'no-store' })
+          .then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status)
+            return r.json()
+          })
+          .then(function (d) {
+            var info = d && (d.data || d)
+            if (!info || info.theme !== THEME_SHORT) throw new Error('当前主题已变更，请刷新页面')
+            var settings = info.theme_settings
+            if (!settings || typeof settings !== 'object' || Array.isArray(settings)) {
+              throw new Error('主题配置读取失败，请刷新页面')
+            }
+            return settings
+          })
+      }
+      var NODE_NAMES = null // null = 读取失败；[] = 无节点；array = 节点名列表
+      var PING_TASK_NAMES = null // null = 读取失败；[] = 无任务；array = 延迟监测任务名列表
+      function fetchNodeNames() {
+        return fetch('/api/nodes', { credentials: 'same-origin' })
+          .then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status)
+            return r.json()
+          })
+          .then(function (d) {
+            var arr = (d && d.data) || []
+            if (!Array.isArray(arr)) return []
+            return arr
+              .map(function (n) {
+                return n && n.name
+              })
+              .filter(function (n) {
+                return typeof n === 'string' && n
+              })
+          })
+      }
+      // 延迟监测任务列表：来自主控「延迟监测」配置（公开接口 GET /api/task/ping，data 为任务数组）
+      function fetchPingTaskNames() {
+        return fetch('/api/task/ping', { credentials: 'same-origin' })
+          .then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status)
+            return r.json()
+          })
+          .then(function (d) {
+            var arr = (d && d.data) || []
+            if (!Array.isArray(arr)) return []
+            return arr
+              .map(function (t) {
+                return t && t.name
+              })
+              .filter(function (n) {
+                return typeof n === 'string' && n
+              })
+          })
+      }
+
+      /* ---------- 亮起时长校验：范围 [0.3, 20]，下限 ≤ 上限 ---------- */
+      function validateBlinkDuration() {
+        var minInp = document.querySelector('[data-key="earthArcBlinkDurationMin"]')
+        var maxInp = document.querySelector('[data-key="earthArcBlinkDurationMax"]')
+        if (!minInp || !maxInp) return
+        var LO = 0.3,
+          HI = 20
+        var minV = parseFloat(minInp.value)
+        var maxV = parseFloat(maxInp.value)
+        if (isNaN(minV)) minV = LO
+        if (isNaN(maxV)) maxV = HI
+        minV = Math.min(HI, Math.max(LO, minV))
+        maxV = Math.min(HI, Math.max(LO, maxV))
+        if (minV > maxV) minV = maxV
+        minInp.value = Math.round(minV * 100) / 100
+        maxInp.value = Math.round(maxV * 100) / 100
+      }
+
+      /* ---------- 渲染入口 ---------- */
+      var collectors = [] // fn() -> {key, value}
+
+      /* 按给定设置渲染全部分组（缺失的键取 schema 默认值）。重新渲染前清空收集器与预览刷新函数，
+               保存时只读取当前这一套控件 */
+      function renderAll(settings) {
+        var app = document.getElementById('app')
+        app.innerHTML = ''
+        collectors.length = 0
+        vizUpdaters.length = 0
+        SCHEMA.groups.forEach(function (g, i) {
+          app.appendChild(renderGroup(g, settings, i))
+        })
+        refreshDepends()
+        refreshAllViz()
+      }
+
+      /* 恢复全部默认值：整个主题的所有设置项回到 schema 默认值，仅改面板上的控件，需点「保存设置」才生效 */
+      function buildResetAll() {
+        var btn = el('button', { class: 'btn ghost', type: 'button', text: '恢复全部默认值' })
+        btn.addEventListener('click', function () {
+          var ok = window.confirm(
+            '将整个主题的所有设置恢复为默认值？恢复后需点击「保存设置」才会生效，保存前刷新页面即可放弃',
+          )
+          if (!ok) return
+          applyAccent(null)
+          renderAll({})
+          var sec = document.querySelector('.group-reset')
+          if (sec) sec.scrollIntoView({ block: 'center' })
+          toast('已恢复全部默认值，点击「保存设置」后生效')
+        })
+        return el('div', { class: 'item group-reset' }, [
+          el('div', { class: 'hrow' }, [
+            el('div', { class: 'htexts' }, [
+              el('div', { class: 'item-label', text: '恢复默认设置' }),
+              el('div', { class: 'item-help', text: '将整个主题的所有设置恢复为默认值，需保存后生效' }),
+            ]),
+            btn,
+          ]),
+        ])
+      }
+
+      function renderGroup(g, settings, idx) {
+        var body = el('div', { class: 'group-body' })
+        var items = g.items.slice()
+        var i = 0
+        while (i < items.length) {
+          var it = items[i]
+          if (it.type === 'toggle-section') {
+            body.appendChild(renderToggleCard(it, settings))
+            i++
+          } else if (it.type === 'glass-group') {
+            body.appendChild(renderGlassGroup(it, settings))
+            i++
+          } else if (it.row) {
+            // 连续同 row 的阈值项合并为一行
+            var rowItems = []
+            var rowLabel = it.row
+            while (i < items.length && items[i].row === rowLabel) {
+              rowItems.push(items[i])
+              i++
+            }
+            body.appendChild(renderThresholdRow(rowLabel, rowItems, settings))
+          } else {
+            body.appendChild(renderItem(it, settings[it.key] !== undefined ? settings[it.key] : it.default))
+            i++
+          }
+        }
+        if (g.resettable) body.appendChild(buildResetAll())
+        var sec = el('section', { class: 'group', id: 'grp-' + idx }, [
+          el('div', { class: 'group-head' }, [
+            el('h2', { text: g.group }),
+            g.desc ? el('div', { class: 'gdesc', text: g.desc }) : null,
+          ]),
+          body,
+        ])
+        return sec
+      }
+
+      /* ---------- 折叠开关卡片 ---------- */
+      function renderToggleCard(t, settings) {
+        var cb = el('input', { type: 'checkbox' })
+        cb.setAttribute('data-key', t.key)
+        cb.checked =
+          settings[t.key] === true ||
+          settings[t.key] === 'true' ||
+          (settings[t.key] === undefined && t.default === true)
+        collectors.push(function () {
+          return { key: t.key, value: cb.checked }
+        })
+
+        var inner = el('div', { class: 'toggle-inner' })
+        var body = el('div', { class: 'toggle-body' })
+        inner.appendChild(body)
+        var outer = el('div', { class: 'toggle-outer' }, [inner])
+
+        var card = el('div', { class: 'toggle-card' }, [
+          el('div', { class: 'toggle-head hrow' }, [
+            el('div', { class: 'htexts' }, [
+              el('div', { class: 'item-label', text: t.name }),
+              t.help ? el('div', { class: 'item-help', text: t.help }) : null,
+            ]),
+            el('label', { class: 'switch' }, [cb, el('span', { class: 'slider' })]),
+          ]),
+          outer,
+        ])
+        setDepends(card, t.depends)
+        cb.addEventListener('change', function () {
+          card.classList.toggle('on', cb.checked)
+          // 背景选项互斥逻辑
+          if (cb.checked && t.key === 'backgroundEnabled') {
+            var svgCb = document.querySelector('[data-key="useSvgBackground"]')
+            if (svgCb && svgCb.checked) {
+              svgCb.checked = false
+              svgCb.dispatchEvent(new Event('change'))
+            }
+          }
+        })
+        card.classList.toggle('on', cb.checked)
+
+        if (t.layout === 'color-pairs') {
+          renderColorPairs(t.items, settings, body)
+        } else {
+          var items = t.items.slice()
+          var i = 0
+          while (i < items.length) {
+            if (items[i].row) {
+              var rowItems = []
+              var rowLabel = items[i].row
+              while (i < items.length && items[i].row === rowLabel) {
+                rowItems.push(items[i])
+                i++
+              }
+              body.appendChild(renderThresholdRow(rowLabel, rowItems, settings))
+            } else {
+              var it = items[i]
+              body.appendChild(renderItem(it, settings[it.key] !== undefined ? settings[it.key] : it.default))
+              i++
+            }
+          }
+        }
+        return card
+      }
+
+      /* ---------- 阈值行（单行多栏 + 档位可视化条） ---------- */
+      var THRESH_VIZ = {
+        '负载阈值（%）': {
+          upper: 100,
+          lastText: '100',
+          tiers: [
+            { name: '低负载', colorKey: 'loadColorLowLight', fb: '#0b86b8' },
+            { name: '中负载', colorKey: 'loadColorMidLight', fb: '#ca7829' },
+            { name: '高负载', colorKey: 'loadColorHighLight', fb: '#bd505e' },
+          ],
+        },
+        '延迟上限（ms）': {
+          upper: null,
+          lastText: '∞',
+          tiers: [
+            { name: '优', colorKey: 'pingColorExcellentLight', fb: '#0b86b8' },
+            { name: '良', colorKey: 'pingColorFairLight', fb: '#349d79' },
+            { name: '中', colorKey: 'pingColorMidLight', fb: '#aba64e' },
+            { name: '差', colorKey: 'pingColorWarnLight', fb: '#ca7829' },
+            { name: '劣', colorKey: 'pingColorBadLight', fb: '#bd505e' },
+          ],
+        },
+        '丢包上限（%）': {
+          upper: 100,
+          lastText: '100',
+          tiers: [
+            { name: '优', colorKey: 'pingColorExcellentLight', fb: '#0b86b8' },
+            { name: '良', colorKey: 'pingColorFairLight', fb: '#349d79' },
+            { name: '中', colorKey: 'pingColorMidLight', fb: '#aba64e' },
+            { name: '差', colorKey: 'pingColorWarnLight', fb: '#ca7829' },
+            { name: '劣', colorKey: 'pingColorBadLight', fb: '#bd505e' },
+          ],
+        },
+      }
+
+      function renderThresholdRow(label, items, settings) {
+        var cells = el('div', { class: 'th-cells' })
+        var rowInputs = []
+        items.forEach(function (it) {
+          var cur = settings[it.key] !== undefined ? settings[it.key] : it.default !== undefined ? it.default : ''
+          var num = el('input', { type: 'number', step: 'any', value: cur })
+          rowInputs.push(num)
+          cells.appendChild(el('div', { class: 'th-cell' }, [el('div', { class: 'cell-name', text: it.name }), num]))
+          collectors.push(function () {
+            var v = num.value.trim()
+            if (v === '') return { key: it.key, value: '' }
+            var n = Number(v)
+            return { key: it.key, value: isFinite(n) ? n : '' }
+          })
+        })
+
+        var cfg = THRESH_VIZ[label]
+        if (cfg) {
+          var vizBar = el('div', { class: 'th-bar' })
+          var vizLegend = el('div', { class: 'th-legend' })
+          cells.appendChild(
+            el('div', { class: 'th-viz' }, [
+              el('div', { class: 'viz-title', text: '档位预览（浅色模式）' }),
+              vizBar,
+              vizLegend,
+            ]),
+          )
+          function updateViz() {
+            var n = cfg.tiers.length
+            var bounds = [0]
+            for (var i = 0; i < n - 1; i++) {
+              var raw = rowInputs[i].value.trim()
+              var num = Number(raw)
+              bounds.push(
+                raw !== '' && isFinite(num) ? num : items[i].default !== undefined ? Number(items[i].default) : 0,
+              )
+            }
+            vizBar.innerHTML = ''
+            vizLegend.innerHTML = ''
+            var lastBound = bounds[n - 1]
+            for (i = 0; i < n; i++) {
+              var tier = cfg.tiers[i]
+              var lo = bounds[i]
+              var hi = i < n - 1 ? bounds[i + 1] : null
+              var width
+              if (cfg.upper !== null) {
+                var realHi = hi !== null ? hi : cfg.upper
+                width = Math.max(0, ((realHi - lo) / cfg.upper) * 100)
+              } else {
+                if (i < n - 1) width = lastBound > 0 ? Math.max(0, ((hi - lo) / lastBound) * 84) : 0
+                else width = 16
+              }
+              var seg = el('div', { class: 'seg' })
+              seg.style.width = width + '%'
+              seg.style.background = liveColor(tier.colorKey, tier.fb)
+              vizBar.appendChild(seg)
+              var hiText = i === n - 1 ? cfg.lastText : String(hi)
+              vizLegend.appendChild(
+                el('div', { class: 'lg' }, [
+                  el('i'),
+                  el('b', { text: tier.name }),
+                  document.createTextNode(' ' + lo + ' ~ ' + hiText),
+                ]),
+              )
+              var dot = vizLegend.lastChild.firstChild
+              dot.style.background = liveColor(tier.colorKey, tier.fb)
+            }
+          }
+          vizUpdaters.push(updateViz)
+          updateViz()
+        }
+        return el('div', { class: 'th-row' }, [el('div', { class: 'th-label', text: label }), cells])
+      }
+
+      /* ---------- 颜色两栏 ---------- */
+      function renderColorPairs(items, settings, container) {
+        var table = el('table', { class: 'cp-table' })
+        var thead = el('thead', null, [
+          el('tr', null, [el('th', { text: '' }), el('th', { text: '浅色模式' }), el('th', { text: '深色模式' })]),
+        ])
+        var tbody = el('tbody')
+        table.appendChild(thead)
+        table.appendChild(tbody)
+
+        var i = 0
+        while (i < items.length) {
+          var light = items[i]
+          var dark = items[i + 1]
+          if (!dark || !light.key.endsWith('Light') || !dark.key.endsWith('Dark')) {
+            // 结构异常时退回逐项渲染，保证不丢项
+            container.appendChild(
+              renderItem(light, settings[light.key] !== undefined ? settings[light.key] : light.default),
+            )
+            i++
+            continue
+          }
+          var tr = el('tr', null, [
+            el('td', null, [el('div', { class: 'cp-label', text: stripMode(light.name) })]),
+            el('td', null, [
+              colorControl(light, settings[light.key] !== undefined ? settings[light.key] : light.default),
+            ]),
+            el('td', null, [colorControl(dark, settings[dark.key] !== undefined ? settings[dark.key] : dark.default)]),
+          ])
+          tbody.appendChild(tr)
+          i += 2
+        }
+        container.appendChild(table)
+      }
+
+      /* ---------- 单个颜色控件（滴管 + 文本 + 一键清空 + 预览块，pickr 取色） ---------- */
+      function colorControl(item, cur) {
+        var fallback = typeof item.fallback === 'string' && item.fallback ? item.fallback : '#808080'
+        var row = el('div', { class: 'cp-cell' })
+
+        var input = el('input', {
+          type: 'text',
+          class: 'color-text',
+          placeholder: '留空按默认',
+          value: typeof cur === 'string' ? cur : '',
+        })
+        colorInputs[item.key] = input
+
+        var xWrap = el('span', { class: 'input-x-wrap' })
+        var clearBtn = el('button', {
+          type: 'button',
+          class: 'clear-x',
+          title: '清空（恢复默认色）',
+          'aria-label': '清空颜色',
+        })
+        clearBtn.innerHTML =
+          '<svg viewBox="0 0 10 10" fill="none"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>'
+        xWrap.appendChild(input)
+        xWrap.appendChild(clearBtn)
+        clearBtn.addEventListener('click', function () {
+          input.value = ''
+          sync()
+          refreshAllViz()
+          input.focus()
+        })
+
+        var preview = el('span', { class: 'color-swatch' })
+        var btn = el('button', { type: 'button', class: 'color-btn', title: '打开取色器' })
+        btn.innerHTML =
+          '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.71 5.63l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-3.12 3.12-1.93-1.91-1.41 1.41 1.42 1.42L3 16.25V21h4.75l8.92-8.92 1.42 1.42 1.41-1.41-1.92-1.92 3.12-3.12c.4-.4.4-1.03.01-1.42zM6.92 19L5 17.08l8.06-8.06 1.92 1.92L6.92 19z"/></svg>'
+
+        var pickr = null
+        function ensurePickr() {
+          if (pickr) return
+          var holder = el('span', { class: 'pickr-mount' }) // pickr 挂载点：绝对定位于滴管按钮下方（自带按钮色块已用 CSS 隐藏），不参与行内 flex 布局
+          row.appendChild(holder)
+          pickr = Pickr.create({
+            el: holder,
+            theme: 'monolith',
+            default: hexOrNull(input.value.trim()) || fallback,
+            position: 'bottom-start',
+            container: document.body,
+            appClass: 'pcr-bi',
+            components: {
+              preview: true,
+              opacity: false,
+              hue: true,
+              interaction: {
+                hex: true,
+                rgba: true,
+                hsla: false,
+                hsva: false,
+                cmyk: false,
+                input: true,
+                save: true,
+                clear: false,
+              },
+            },
+          })
+          pickr.on('save', function (color) {
+            if (color) input.value = color.toHEXA().toString()
+            sync()
+            refreshAllViz()
+            pickr.hide()
+          })
+        }
+        btn.addEventListener('click', function () {
+          ensurePickr()
+          pickr.setColor(hexOrNull(input.value.trim()) || fallback)
+          pickr.show()
+        })
+
+        function sync() {
+          var v = input.value.trim()
+          xWrap.classList.toggle('has-val', !!v)
+          input.classList.toggle('invalid', !!v && !isColorValue(v))
+          if (isColorValue(v)) {
+            preview.style.background = v
+            preview.title = '当前设置：' + v
+          } else {
+            preview.style.background = fallback
+            preview.title = '未设置，按主题默认 ' + fallback
+          }
+          if (item.key === ACCENT_KEY) applyAccent(v)
+        }
+        input.addEventListener('input', sync)
+        sync()
+
+        row.appendChild(btn)
+        row.appendChild(xWrap)
+        row.appendChild(preview)
+        collectors.push(function () {
+          return { key: item.key, value: input.value.trim() }
+        })
+        return row
+      }
+
+      /* ---------- 头部卡片点选（默认收起，点击展开） ---------- */
+      var CARD_LABELS = __CARD_LABELS_JSON__
+
+      var SVG_DESK =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg>'
+      var SVG_MOB =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg>'
+
+      // 桌面端列数规则：4 张固定 2 列；其余在 2/3/4 列中先取最少行数，行数相同取留空最少
+      function desktopColsFor(n) {
+        if (n <= 1) return 1
+        if (n === 4) return 2
+        var best = 2
+        for (var c = 2; c <= 4; c++) {
+          var rows = Math.ceil(n / c)
+          var empty = rows * c - n
+          var bestRows = Math.ceil(n / best)
+          var bestEmpty = bestRows * best - n
+          if (rows < bestRows || (rows === bestRows && empty < bestEmpty)) best = c
+        }
+        return best
+      }
+
+      function renderCardPicker(item, raw) {
+        if (typeof raw !== 'string') raw = ''
+        var selected = raw
+          .split(',')
+          .map(function (s) {
+            return s.trim()
+          })
+          .filter(function (k) {
+            return CARD_LABELS[k]
+          })
+
+        var deskBox = el('div', { class: 'desk-cards' })
+        var mobileBox = el('div', { class: 'mrow' })
+        var mobilePane, deskPane
+
+        function cardMini(key, isMobile) {
+          var name = document.createElement('span')
+          name.textContent = CARD_LABELS[key]
+          if (isMobile) {
+            return el('div', { class: 'mini' }, [name])
+          }
+          return el('div', { class: 'mini' }, [el('span', { class: 'dot' }), name, el('b', { text: '·' })])
+        }
+
+        var deskTitle = el('div', { class: 'pane-title' })
+        deskTitle.innerHTML = SVG_DESK + '桌面端'
+        var mobileTitle = el('div', { class: 'pane-title' })
+        mobileTitle.innerHTML = SVG_MOB + '移动端'
+        deskPane = el('div', { class: 'cpick-pane' }, [deskTitle, deskBox])
+        mobilePane = el('div', { class: 'cpick-pane' }, [
+          mobileTitle,
+          el('div', { class: 'mobile-frame' }, [el('div', { class: 'mnotch' }), mobileBox]),
+        ])
+        var preview = el('div', { class: 'cpick-preview' }, [deskPane, mobilePane])
+
+        function renderPreview() {
+          deskBox.innerHTML = ''
+          mobileBox.innerHTML = ''
+          var n = selected.length
+          /* v1.2.12（B7/B9）：未选择任何卡片时前台按默认 6 张展示，预览同步按默认 6 张渲染 */
+          var showing = n ? selected : ['memory', 'disk', 'onlineNodes', 'totalTraffic', 'uploadSpeed', 'downloadSpeed']
+          summary.textContent = n ? '已选 ' + n + ' 张' : '未选择 · 按默认展示'
+          var shown = showing.length
+          // 桌面端列数规则（与首页实现一致）：4 张固定 2×2；其余在 2/3/4 列中先取最少行数，
+          // 行数相同取留空最少（8→2 行 4 列、9→3 行 3 列、12→3 行 4 列、7→2 行 4 列留 1 空、5→2 行 3 列）
+          var dcols = desktopColsFor(shown)
+          // 移动端列数：能被 3 整除一行 3 张，其次能被 2 整除一行 2 张，否则 3 张
+          var mcols = shown % 3 === 0 ? 3 : shown % 2 === 0 ? 2 : 3
+          deskTitle.innerHTML = SVG_DESK + '桌面端（' + shown + ' 张 · 一行 ' + dcols + ' 个）'
+          mobileTitle.innerHTML = SVG_MOB + '移动端（一行 ' + mcols + ' 个）'
+          deskBox.style.display = 'grid'
+          deskBox.style.gridTemplateColumns = 'repeat(' + dcols + ', minmax(0, 1fr))'
+          mobileBox.style.gridTemplateColumns = 'repeat(' + mcols + ', minmax(0, 1fr))'
+          showing.forEach(function (k) {
+            deskBox.appendChild(cardMini(k, false))
+          })
+          showing.forEach(function (k) {
+            mobileBox.appendChild(cardMini(k, true))
+          })
+        }
+
+        var grid = el('div', { class: 'chip-grid' })
+        var chipByKey = {}
+        Object.keys(CARD_LABELS).forEach(function (key) {
+          var ord = el('span', { class: 'ord', text: '' })
+          var chip = el('div', { class: 'chip' }, [ord, el('span', { text: CARD_LABELS[key] })])
+          chipByKey[key] = { chip: chip, ord: ord }
+          chip.addEventListener('click', function () {
+            var at = selected.indexOf(key)
+            if (at >= 0) selected.splice(at, 1)
+            else selected.push(key)
+            syncChips()
+            renderPreview()
+          })
+          grid.appendChild(chip)
+        })
+        function syncChips() {
+          Object.keys(chipByKey).forEach(function (k) {
+            var at = selected.indexOf(k)
+            chipByKey[k].chip.classList.toggle('on', at >= 0)
+            chipByKey[k].ord.textContent = at >= 0 ? String(at + 1) : ''
+          })
+        }
+        syncChips()
+
+        collectors.push(function () {
+          return { key: item.key, value: selected.join(',') }
+        })
+
+        /* 折叠结构：默认收起，点击头部展开 */
+        var summary = el('span', { class: 'csummary' })
+        var caret = el('span', { class: 'caret' })
+        caret.innerHTML =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'
+        var card = el('div', { class: 'collapse-card' }, [
+          el('div', { class: 'collapse-head hrow' }, [
+            caret,
+            el('div', { class: 'htexts' }, [
+              el('div', { class: 'item-label', text: item.name }),
+              item.help ? el('div', { class: 'item-help', text: item.help }) : null,
+            ]),
+            summary,
+          ]),
+          el('div', { class: 'collapse-outer' }, [
+            el('div', { class: 'collapse-inner' }, [el('div', { class: 'collapse-body' }, [preview, grid])]),
+          ]),
+        ])
+        card.querySelector('.collapse-head').addEventListener('click', function () {
+          card.classList.toggle('open')
+        })
+        renderPreview()
+        return card
+      }
+
+      /* ---------- 毛玻璃组（v1.2.7）：基础半透明程度与毛玻璃效果分离，两组各一个默认折叠卡 ----------
+               每组展开后包含三部分：半透明程度拖动条（0~100）、毛玻璃效果拖动条（0~100）、预览卡片。
+               毛玻璃效果以基础遮罩为起点额外加深不透明度，比例为 25%：总遮罩 = min(base + frost × 25%, 95%)。
+               兼容旧版已保存值（单一 glassIntensity + summaryCardGlass / nodeCardGlass 开关）：
+               新键缺失时 frost = 开关（默认开）? 旧强度 : 0，base 取默认 60。 */
+      function glassCurrents(item, settings) {
+        var prefix = item.family === 'node' ? 'node' : 'summary'
+        var baseKey = prefix + 'BaseOpacity'
+        var frostKey = prefix + 'GlassIntensity'
+        function pct(v, d) {
+          var n = Number(v)
+          return isFinite(n) ? Math.min(100, Math.max(0, Math.round(n))) : d
+        }
+        var base = settings[baseKey] !== undefined && settings[baseKey] !== '' ? pct(settings[baseKey], 60) : 60
+        var frost
+        if (settings[frostKey] !== undefined && settings[frostKey] !== '') {
+          frost = pct(settings[frostKey], 7)
+        } else {
+          var swRaw = settings[prefix + 'CardGlass']
+          var sw = swRaw === undefined ? true : swRaw === true || swRaw === 'true'
+          frost = sw ? pct(settings.glassIntensity, 7) : 0
+        }
+        return { base: base, frost: frost, baseKey: baseKey, frostKey: frostKey }
+      }
+
+      /* 仿真卡片：头部组仿头部统计卡，节点组仿节点卡（文字与进度条颜色取主题默认值） */
+      function buildMockCard(family, mode) {
+        if (family === 'summary') {
+          return el('div', { class: 'gp-card summary ' + mode }, [
+            el('div', { class: 'gp-row' }, [
+              el('span', { class: 'gp-label gp-muted', text: '内存' }),
+              el('span', { class: 'gp-icon gp-muted' }),
+            ]),
+            el('div', {}, [
+              el('span', { class: 'gp-value', text: '42.6' }),
+              el('span', { class: 'gp-unit gp-muted', text: '%' }),
+            ]),
+          ])
+        }
+        function metric(label, value, pct, level) {
+          return el('div', { class: 'gp-metric' }, [
+            el('div', { class: 'gp-row' }, [
+              el('span', { class: 'gp-muted', text: label }),
+              el('span', { text: value }),
+            ]),
+            el('div', { class: 'gp-bar' }, [el('i', { class: level || '', style: 'width:' + pct + '%' })]),
+          ])
+        }
+        return el('div', { class: 'gp-card node ' + mode }, [
+          el('div', { class: 'gp-name' }, [el('span', { class: 'gp-dot' }), el('span', { text: 'HK-01' })]),
+          el('div', { class: 'gp-metrics' }, [
+            metric('CPU', '23.5%', 23.5),
+            metric('内存', '61.2%', 61.2, 'mid'),
+            metric('硬盘', '38.0%', 38),
+            metric('交换', '4.1%', 4.1),
+          ]),
+        ])
+      }
+
+      function renderGlassGroup(item, settings) {
+        var cur = glassCurrents(item, settings)
+        var CARET_SVG =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'
+
+        /* 右侧数字为可编辑输入框（v1.2.12），与拖动条双向联动，范围 0~100 */
+        function makeSlider(label, value, scaleLeft, scaleRight) {
+          var valInput = el('input', {
+            type: 'number',
+            class: 'glass-val',
+            min: '0',
+            max: '100',
+            step: '1',
+            value: String(value),
+          })
+          var range = el('input', {
+            type: 'range',
+            class: 'glass-range',
+            min: '0',
+            max: '100',
+            step: '1',
+            value: String(value),
+          })
+          var body = el('div', null, [
+            el('div', { class: 'item-label', text: label }),
+            el('div', { class: 'glass-slider-row' }, [range, valInput]),
+            el('div', { class: 'glass-scale two' }, [
+              el('span', { text: scaleLeft }),
+              el('span', { text: scaleRight }),
+            ]),
+          ])
+          return { body: body, range: range, badge: valInput }
+        }
+
+        var baseSlider = makeSlider('半透明程度', cur.base, '0 · 全透明', '100 · 不透明')
+        var frostSlider = makeSlider('毛玻璃效果', cur.frost, '0 · 关闭', '100 · 最强')
+
+        /* --- 预览：实时背景按 35° 斜线分成浅色 / 深色两半，各放一张同位置的仿真卡片 --- */
+        var family = item.family === 'summary' ? 'summary' : 'node'
+        var lightHalf = el('div', { class: 'bgmask-half light' })
+        var darkHalf = el('div', { class: 'bgmask-half dark' })
+        var paintLight = buildBackdropLayers(lightHalf, 'light')
+        var paintDark = buildBackdropLayers(darkHalf, 'dark')
+        var cardLight = buildMockCard(family, 'light')
+        var cardDark = buildMockCard(family, 'dark')
+        lightHalf.appendChild(cardLight)
+        darkHalf.appendChild(cardDark)
+        var previewSource = el('div', { class: 'bgmask-source' })
+        var previewBody = el('div', {}, [
+          el('div', { class: 'glass-preview' }, [
+            lightHalf,
+            darkHalf,
+            el('span', { class: 'bgmask-tag light', text: '浅色模式' }),
+            el('span', { class: 'bgmask-tag dark', text: '深色模式' }),
+          ]),
+          previewSource,
+        ])
+
+        /* 卡片表面：与前台 .card-surface-* 同一公式（底色、模糊、饱和、高光与投影、噪点），描边跟随「卡片描边」开关 */
+        function paintCard(node, mode) {
+          var tint = Math.min(cur.base + cur.frost * 0.25, 95)
+          var filter = 'none'
+          if (cur.frost > 0) {
+            filter =
+              'blur(' + (cur.frost * 0.4).toFixed(2) + 'px) saturate(' + (100 + cur.frost * 0.8).toFixed(1) + '%)'
+          }
+          node.style.backdropFilter = filter
+          node.style.webkitBackdropFilter = filter
+          node.style.background =
+            'color-mix(in srgb, ' + (mode === 'light' ? '#ffffff ' : '#000000 ') + tint.toFixed(1) + '%, transparent)'
+          var k = (cur.frost * 0.0025).toFixed(3)
+          node.style.boxShadow =
+            cur.frost > 0 ? 'inset 0 1px 0 rgb(255 255 255 / ' + k + '), 0 8px 30px rgb(0 0 0 / ' + k + ')' : 'none'
+          node.style.setProperty('--glass-noise', (cur.frost * 0.0005).toFixed(4))
+          node.style.outline = ctlChecked('cardOutlineEnabled')
+            ? '1px solid ' + (mode === 'light' ? 'rgb(8 127 149 / 18%)' : 'rgb(121 206 219 / 20%)')
+            : 'none'
+          node.style.outlineOffset = '-1px'
+        }
+        function paintPreview() {
+          var src = pickBackgroundSources()
+          var glass = backgroundGlass()
+          var levels = overlayLevels()
+          paintLight(src, glass, levels)
+          paintDark(src, glass, levels)
+          paintCard(cardLight, 'light')
+          paintCard(cardDark, 'dark')
+          previewSource.textContent = '预览图源：' + src.label
+        }
+        vizUpdaters.push(paintPreview)
+        setTimeout(paintPreview, 0)
+        observeVisible(previewBody, paintPreview)
+
+        /* --- 默认折叠卡：标题/帮助文案即该玻璃组本身 --- */
+        var summary = el('span', { class: 'csummary' })
+        var caret = el('span', { class: 'caret' })
+        caret.innerHTML = CARET_SVG
+        var card = el('div', { class: 'collapse-card' }, [
+          el('div', { class: 'collapse-head hrow' }, [
+            caret,
+            el('div', { class: 'htexts' }, [
+              el('div', { class: 'item-label', text: item.name }),
+              item.help ? el('div', { class: 'item-help', text: item.help }) : null,
+            ]),
+            summary,
+          ]),
+          el('div', { class: 'collapse-outer' }, [
+            el('div', { class: 'collapse-inner' }, [
+              el('div', { class: 'collapse-body glass-body' }, [baseSlider.body, frostSlider.body, previewBody]),
+            ]),
+          ]),
+        ])
+        card.querySelector('.collapse-head').addEventListener('click', function () {
+          card.classList.toggle('open')
+        })
+
+        function apply() {
+          baseSlider.range.style.setProperty('--fill', cur.base + '%')
+          baseSlider.badge.value = String(cur.base)
+          frostSlider.range.style.setProperty('--fill', cur.frost + '%')
+          frostSlider.badge.value = String(cur.frost)
+          summary.textContent = '基础 ' + cur.base + '% · 毛玻璃 ' + cur.frost + '%'
+          paintPreview()
+        }
+        baseSlider.range.addEventListener('input', function () {
+          var v = Number(baseSlider.range.value)
+          cur.base = isFinite(v) ? Math.min(100, Math.max(0, Math.round(v))) : 0
+          apply()
+        })
+        frostSlider.range.addEventListener('input', function () {
+          var v = Number(frostSlider.range.value)
+          cur.frost = isFinite(v) ? Math.min(100, Math.max(0, Math.round(v))) : 0
+          apply()
+        })
+        /* 数字输入框 → 拖动条：输入中只接受合法数字，失焦时强制夹回 0~100 */
+        function bindNumberInput(slider, field) {
+          slider.badge.addEventListener('input', function () {
+            var v = Number(slider.badge.value)
+            if (!isFinite(v)) return
+            cur[field] = Math.min(100, Math.max(0, Math.round(v)))
+            slider.range.value = String(cur[field])
+            apply()
+          })
+          slider.badge.addEventListener('change', function () {
+            var v = Number(slider.badge.value)
+            cur[field] = isFinite(v) ? Math.min(100, Math.max(0, Math.round(v))) : cur[field]
+            apply()
+          })
+        }
+        bindNumberInput(baseSlider, 'base')
+        bindNumberInput(frostSlider, 'frost')
+        collectors.push(function () {
+          return { key: cur.baseKey, value: cur.base }
+        })
+        collectors.push(function () {
+          return { key: cur.frostKey, value: cur.frost }
+        })
+        apply()
+        return card
+      }
+
+      /* ---------- 选项点选（单选 / 多选有序）：节点名来自 /api/nodes，延迟任务名来自 /api/task/ping ---------- */
+      function renderNodeChips(item, cur, multi, names, failTip) {
+        if (names === null) {
+          // 列表读取失败：退回文本输入，保证仍可配置
+          var txt = el('input', { type: 'text', value: typeof cur === 'string' ? cur : '' })
+          collectors.push(function () {
+            return { key: item.key, value: txt.value }
+          })
+          return el('div', null, [
+            el('div', { class: 'item-help', text: failTip || '列表读取失败，暂用手动输入（多个名称用英文逗号分隔）' }),
+            txt,
+          ])
+        }
+        var selected = String(typeof cur === 'string' ? cur : '')
+          .split(',')
+          .map(function (s) {
+            return s.trim()
+          })
+          .filter(Boolean)
+        var known = {}
+        names.forEach(function (n) {
+          known[n] = true
+        })
+        var grid = el('div', { class: 'chip-grid' })
+        var chipByName = {}
+        function syncChips() {
+          Object.keys(chipByName).forEach(function (k) {
+            var at = selected.indexOf(k)
+            var on = multi ? at >= 0 : selected.indexOf(k) === 0 && selected.length === 1
+            chipByName[k].chip.classList.toggle('on', on)
+            if (multi && chipByName[k].ord) chipByName[k].ord.textContent = at >= 0 ? String(at + 1) : ''
+          })
+        }
+        function makeChip(name, isUnknown) {
+          var kids = multi
+            ? [el('span', { class: 'ord', text: '' }), el('span', { text: name })]
+            : [el('span', { text: name })]
+          var chip = el(
+            'div',
+            {
+              class: 'chip' + (isUnknown ? ' unknown' : ''),
+              title: isUnknown ? '该节点当前不存在，点击可移除' : name,
+            },
+            kids,
+          )
+          chipByName[name] = { chip: chip, ord: multi ? chip.firstChild : null }
+          chip.addEventListener('click', function () {
+            if (multi) {
+              var at = selected.indexOf(name)
+              if (at >= 0) selected.splice(at, 1)
+              else selected.push(name)
+            } else {
+              if (selected.length === 1 && selected[0] === name) selected.length = 0
+              else {
+                selected.length = 0
+                selected.push(name)
+              }
+            }
+            syncChips()
+          })
+          return chip
+        }
+        names.forEach(function (n) {
+          grid.appendChild(makeChip(n, false))
+        })
+        selected.forEach(function (s) {
+          if (!known[s]) grid.appendChild(makeChip(s, true))
+        })
+        syncChips()
+        collectors.push(function () {
+          return { key: item.key, value: selected.join(',') }
+        })
+        return grid
+      }
+
+      /* ---------- 普通项渲染 ---------- */
+      /* ---------- v1.2.12：通用百分比滑动条与配套预览 ---------- */
+
+      /* 百分比滑动条：拖动条 + 实时百分比数值 + 只有 0/100 的刻度；数值实时写入 liveValues，
+               供预览组件与 depends 读取。文档级 input 监听会触发 refreshAllViz，预览随之刷新 */
+      function renderPercentSlider(item, cur) {
+        var v0 = Number(cur)
+        var v = isFinite(v0) ? Math.min(100, Math.max(0, Math.round(v0))) : 0
+        liveValues[item.key] = v
+        var badge = el('span', { class: 'pct-val', text: v + '%' })
+        var range = el('input', {
+          type: 'range',
+          class: 'glass-range pct-range',
+          min: '0',
+          max: '100',
+          step: '1',
+          value: String(v),
+        })
+        range.style.setProperty('--fill', v + '%')
+        range.addEventListener('input', function () {
+          var n = Number(range.value)
+          n = isFinite(n) ? Math.min(100, Math.max(0, Math.round(n))) : 0
+          liveValues[item.key] = n
+          badge.textContent = n + '%'
+          range.style.setProperty('--fill', n + '%')
+          refreshDepends()
+        })
+        collectors.push(function () {
+          return { key: item.key, value: Number(liveValues[item.key]) || 0 }
+        })
+        return el('div', { class: 'pct-block' }, [
+          el('div', { class: 'glass-slider-row' }, [range, badge]),
+          el('div', { class: 'glass-scale two' }, [el('span', { text: '0' }), el('span', { text: '100' })]),
+        ])
+      }
+
+      /* 强度滑动条：拖动条 + 可编辑数字框，样式与毛玻璃组的滑条一致（背景毛玻璃效果） */
+      function renderStrengthSlider(item, cur) {
+        var clamp = function (n) {
+          return Math.min(100, Math.max(0, Math.round(n)))
+        }
+        var v0 = cur === '' || cur === undefined || cur === null ? Number(item.default) : Number(cur)
+        var v = isFinite(v0) ? clamp(v0) : 0
+        liveValues[item.key] = v
+        var valInput = el('input', {
+          type: 'number',
+          class: 'glass-val',
+          min: '0',
+          max: '100',
+          step: '1',
+          value: String(v),
+        })
+        var range = el('input', {
+          type: 'range',
+          class: 'glass-range',
+          min: '0',
+          max: '100',
+          step: '1',
+          value: String(v),
+        })
+        function set(n, fromInput) {
+          liveValues[item.key] = n
+          range.value = String(n)
+          range.style.setProperty('--fill', n + '%')
+          if (!fromInput) valInput.value = String(n)
+        }
+        set(v)
+        range.addEventListener('input', function () {
+          var n = Number(range.value)
+          set(isFinite(n) ? clamp(n) : 0)
+        })
+        /* 输入中只接受合法数字，失焦时强制夹回 0~100 */
+        valInput.addEventListener('input', function () {
+          var n = Number(valInput.value)
+          if (valInput.value.trim() !== '' && isFinite(n)) set(clamp(n), true)
+        })
+        valInput.addEventListener('change', function () {
+          var n = Number(valInput.value)
+          set(valInput.value.trim() !== '' && isFinite(n) ? clamp(n) : liveValues[item.key])
+        })
+        collectors.push(function () {
+          return { key: item.key, value: Number(liveValues[item.key]) || 0 }
+        })
+        var scale = item.scale || ['0 · 关闭', '100 · 最强']
+        return el('div', null, [
+          el('div', { class: 'glass-slider-row' }, [range, valInput]),
+          el('div', { class: 'glass-scale two' }, [el('span', { text: scale[0] }), el('span', { text: scale[1] })]),
+        ])
+      }
+
+      /* 背景遮罩预览：按当前背景来源取日 / 夜两张图，过中心的 35° 斜线分成中心对称的两半，
+               左上半 = 浅色背景 + 白遮罩（浅色强度），右下半 = 深色背景 + 黑遮罩（深色强度）。
+               图源优先级与前台 Background.vue 一致：自定义图片背景（已开启且填了地址）→ SVG 矢量背景 → 默认 WebP；
+               视频背景无法静态预览，回退默认图 */
+      /* ---------- 实时背景（遮罩预览与卡片毛玻璃预览共用）：直接读面板上的控件，与前台 Background.vue 规则一致 ---------- */
+      function ctlChecked(key) {
+        var cb = document.querySelector('input[type="checkbox"][data-key="' + key + '"]')
+        return cb ? cb.checked : false
+      }
+      function ctlText(key) {
+        var inp = document.querySelector('input[type="text"][data-key="' + key + '"]')
+        return inp ? inp.value.trim() : ''
+      }
+      function cssUrl(u) {
+        return 'url("' + String(u).replace(/["\\]/g, '\\$&') + '")'
+      }
+      function clampPct(v, fb) {
+        var n = Number(v)
+        return isFinite(n) ? Math.min(100, Math.max(0, Math.round(n))) : fb
+      }
+      /* 图源：自定义图片背景（已开启且填了地址；只填一边时另一边用默认图）→ SVG 矢量背景 → 默认 WebP；
+         视频背景无法静态预览，回退默认图 */
+      function pickBackgroundSources() {
+        if (ctlChecked('backgroundEnabled') && (liveValues.backgroundType || 'image') === 'image') {
+          var lu = ctlText('lightBackgroundUrl')
+          var du = ctlText('darkBackgroundUrl')
+          if (lu || du) {
+            return {
+              label: '自定义背景',
+              light: lu || '/images/blackIce.webp',
+              dark: du || '/images/blackIceDark.webp',
+            }
+          }
+        }
+        if (ctlChecked('useSvgBackground'))
+          return { label: 'SVG 矢量背景', light: '/images/blackIce.svg', dark: '/images/blackIceDark.svg' }
+        return { label: '默认背景', light: '/images/blackIce.webp', dark: '/images/blackIceDark.webp' }
+      }
+      /* 背景毛玻璃效果：仅开启自定义背景时生效（含未填地址、使用默认图的情况），公式同卡片毛玻璃、不叠加底色 */
+      function backgroundGlass() {
+        var f = clampPct(liveValues.backgroundBlur, 0)
+        if (!ctlChecked('backgroundEnabled') || f <= 0) return { filter: 'none', inset: '0', noise: 0 }
+        var b = f * 0.4
+        return {
+          filter: 'blur(' + b.toFixed(2) + 'px) saturate(' + (100 + f * 0.8).toFixed(1) + '%)',
+          inset: (-3 * b).toFixed(1) + 'px', // 外扩 3 倍模糊半径，预览框边缘不出现虚边
+          noise: f * 0.0005,
+        }
+      }
+      function overlayLevels() {
+        return {
+          light: clampPct(liveValues.backgroundOverlayLight, 0),
+          dark: clampPct(liveValues.backgroundOverlayDark, 35),
+        }
+      }
+      /* 一半预览的背景层：背景图（含背景毛玻璃）+ 噪点 + 遮罩；返回刷新函数 */
+      function buildBackdropLayers(half, mode) {
+        var img = el('div', { class: 'bgmask-img' })
+        var grain = el('div', { class: 'bgmask-grain' })
+        var veil = el('div', { class: 'bgmask-veil' })
+        half.appendChild(img)
+        half.appendChild(grain)
+        half.appendChild(veil)
+        return function (src, glass, levels) {
+          img.style.backgroundImage = cssUrl(src[mode])
+          img.style.filter = glass.filter
+          img.style.inset = glass.inset
+          grain.style.opacity = String(glass.noise)
+          var a = (levels[mode] / 100).toFixed(2)
+          veil.style.background = mode === 'light' ? 'rgba(255,255,255,' + a + ')' : 'rgba(0,0,0,' + a + ')'
+        }
+      }
+
+      /* 背景遮罩预览：过中心的 35° 斜线分成中心对称的两半，
+               左上半 = 浅色背景 + 白遮罩（浅色强度），右下半 = 深色背景 + 黑遮罩（深色强度），两半都带背景毛玻璃效果 */
+      function buildOverlayPreview() {
+        var lightHalf = el('div', { class: 'bgmask-half light' })
+        var darkHalf = el('div', { class: 'bgmask-half dark' })
+        var paintLight = buildBackdropLayers(lightHalf, 'light')
+        var paintDark = buildBackdropLayers(darkHalf, 'dark')
+        var tagL = el('span', { class: 'bgmask-tag light' })
+        var tagD = el('span', { class: 'bgmask-tag dark' })
+        var card = el('div', { class: 'bgmask-preview' }, [lightHalf, darkHalf, tagL, tagD])
+        var source = el('div', { class: 'bgmask-source' })
+
+        function update() {
+          var src = pickBackgroundSources()
+          var glass = backgroundGlass()
+          var levels = overlayLevels()
+          paintLight(src, glass, levels)
+          paintDark(src, glass, levels)
+          tagL.textContent = '浅色 · 白遮罩 ' + levels.light + '%'
+          tagD.textContent = '深色 · 黑遮罩 ' + levels.dark + '%'
+          source.textContent = '预览图源：' + src.label
+        }
+
+        vizUpdaters.push(update)
+        setTimeout(update, 0) // 等同组的开关、地址输入框渲染完成后再取一次
+        observeVisible(card, update)
+        update()
+        return el('div', {}, [card, source])
+      }
+
+      /* 滚动到预览框时再刷新一次，确保与当前开关状态一致 */
+      function observeVisible(node, fn) {
+        if (!('IntersectionObserver' in window)) return
+        new IntersectionObserver(function (entries) {
+          if (
+            entries.some(function (e) {
+              return e.isIntersecting
+            })
+          )
+            fn()
+        }).observe(node)
+      }
+
+      function renderItem(item, cur) {
+        if (cur === undefined || cur === null) cur = item.default !== undefined ? item.default : ''
+        var type = item.type
+
+        if (type === 'card-picker') return renderCardPicker(item, cur)
+
+        var wrap = el('div', { class: 'item' })
+        setDepends(wrap, item.depends)
+
+        if (type === 'switch') {
+          var cb = el('input', { type: 'checkbox' })
+          cb.setAttribute('data-key', item.key)
+          cb.checked = cur === true || cur === 'true'
+
+          // 背景选项互斥逻辑：useSvgBackground 和 backgroundEnabled 互斥
+          // 注意：必须 dispatchEvent 触发 change 事件，否则 toggle-card 状态不同步
+          cb.addEventListener('change', function () {
+            if (cb.checked) {
+              // 当打开某一个背景选项时，关闭另一个
+              if (item.key === 'useSvgBackground') {
+                var bgEnabledCheckbox = document.querySelector('[data-key="backgroundEnabled"]')
+                if (bgEnabledCheckbox && bgEnabledCheckbox.checked) {
+                  bgEnabledCheckbox.checked = false
+                  // 触发 change 事件，确保 toggle-card 的状态同步
+                  bgEnabledCheckbox.dispatchEvent(new Event('change'))
+                }
+              } else if (item.key === 'backgroundEnabled') {
+                var svgBgCheckbox = document.querySelector('[data-key="useSvgBackground"]')
+                if (svgBgCheckbox && svgBgCheckbox.checked) {
+                  svgBgCheckbox.checked = false
+                  // 触发 change 事件
+                  svgBgCheckbox.dispatchEvent(new Event('change'))
+                }
+              }
+            }
+          })
+
+          wrap.appendChild(
+            el('div', { class: 'hrow' }, [
+              el('div', { class: 'htexts' }, [
+                el('div', { class: 'item-label', text: item.name }),
+                item.help ? el('div', { class: 'item-help', text: item.help }) : null,
+              ]),
+              el('label', { class: 'switch' }, [cb, el('span', { class: 'slider' })]),
+            ]),
+          )
+          collectors.push(function () {
+            return { key: item.key, value: cb.checked }
+          })
+          return wrap
+        }
+
+        wrap.appendChild(el('div', { class: 'item-label', text: item.name }))
+        if (item.help) wrap.appendChild(el('div', { class: 'item-help', text: item.help }))
+        var row = el('div', { class: 'item-row' })
+
+        if (type === 'color') {
+          row.appendChild(colorControl(item, cur))
+        } else if (type === 'select') {
+          // 下拉改为单行平铺点选：默认选项排第一个
+          var opts = String(item.options || '')
+            .split(',')
+            .map(function (s) {
+              return s.trim()
+            })
+            .filter(Boolean)
+          var def = item.default !== undefined ? String(item.default) : ''
+          opts.sort(function (a, b) {
+            return (a === def ? 0 : 1) - (b === def ? 0 : 1)
+          })
+          var curVal = cur !== undefined && cur !== '' ? String(cur) : def
+          if (opts.indexOf(curVal) < 0 && opts.length) curVal = def || opts[0]
+          liveValues[item.key] = curVal
+          var seg = el('div', { class: 'seg-row' })
+          var chipEls = {}
+          var optLabels = item.optionLabels || {}
+          opts.forEach(function (opt) {
+            // 显示中文名，存储值仍为原始选项值
+            var c = el('div', { class: 'chip seg-chip', title: opt }, [el('span', { text: optLabels[opt] || opt })])
+            if (opt === curVal) c.classList.add('on')
+            if (opt === def) c.appendChild(el('span', { class: 'def', text: '默认' }))
+            chipEls[opt] = c
+            c.addEventListener('click', function () {
+              curVal = opt
+              liveValues[item.key] = opt
+              Object.keys(chipEls).forEach(function (k) {
+                chipEls[k].classList.toggle('on', k === opt)
+              })
+              refreshDepends()
+            })
+            seg.appendChild(c)
+          })
+          row.appendChild(seg)
+          collectors.push(function () {
+            return { key: item.key, value: curVal }
+          })
+        } else if (type === 'node-picker') {
+          row.appendChild(
+            renderNodeChips(item, cur, false, NODE_NAMES, '节点列表读取失败，暂用手动输入（多个节点用英文逗号分隔）'),
+          )
+        } else if (type === 'pingtask-multi') {
+          row.appendChild(
+            renderNodeChips(
+              item,
+              cur,
+              true,
+              PING_TASK_NAMES,
+              '延迟监测任务列表读取失败，暂用手动输入（多个任务名用英文逗号分隔）',
+            ),
+          )
+        } else if (type === 'number') {
+          var num = el('input', { type: 'number', step: 'any', value: cur, 'data-key': item.key })
+          /* 亮起时长上下限：失焦时自动修正到合规范围，并保证下限 ≤ 上限 */
+          if (item.key === 'earthArcBlinkDurationMin' || item.key === 'earthArcBlinkDurationMax') {
+            num.addEventListener('blur', validateBlinkDuration)
+          }
+          row.appendChild(num)
+          collectors.push(function () {
+            var v = num.value.trim()
+            if (v === '') return { key: item.key, value: '' }
+            var n = Number(v)
+            return { key: item.key, value: isFinite(n) ? n : '' }
+          })
+        } else if (type === 'richtext') {
+          var ta = el('textarea', { placeholder: '支持简单 Markdown' })
+          ta.value = typeof cur === 'string' ? cur : ''
+          row.appendChild(ta)
+          collectors.push(function () {
+            return { key: item.key, value: ta.value }
+          })
+        } else if (type === 'strength') {
+          row.appendChild(renderStrengthSlider(item, cur))
+        } else if (type === 'percent') {
+          /* v1.2.12：百分比滑动条——拖动条 + 实时百分比数值，刻度只显示 0 和 100 */
+          row.appendChild(renderPercentSlider(item, cur))
+        } else {
+          var txt = el('input', {
+            type: 'text',
+            'data-key': item.key,
+            value: typeof cur === 'string' ? cur : '',
+            placeholder: item.placeholder || '',
+          })
+          row.appendChild(txt)
+          collectors.push(function () {
+            return { key: item.key, value: txt.value }
+          })
+        }
+        wrap.appendChild(row)
+        /* v1.2.12：percent 滑动条的配套预览组件 */
+        if (type === 'percent' && item.preview === 'background-overlay') wrap.appendChild(buildOverlayPreview())
+        return wrap
+      }
+
+      /* ---------- 保存 ---------- */
+      var keyIndex = {}
+      function indexItems(items) {
+        items.forEach(function (item) {
+          if (item.type === 'toggle-section') indexItems(item.items)
+          else keyIndex[item.key] = item
+        })
+      }
+      var saveButtons = []
+      function save() {
+        var payload = {}
+        var invalid = 0
+        collectors.forEach(function (fn) {
+          var r = fn()
+          var item = keyIndex[r.key]
+          if (item && item.type === 'color' && r.value && !isColorValue(r.value)) {
+            invalid++
+            return
+          }
+          payload[r.key] = r.value
+        })
+        if (invalid > 0) {
+          toast('有 ' + invalid + ' 个颜色值不合法（需为 hex / rgb / oklch 等 CSS 颜色），未保存', true)
+          return
+        }
+        var main = saveButtons[0]
+        var mainText = main ? main.textContent : ''
+        saveButtons.forEach(function (b) {
+          b.disabled = true
+        })
+        if (main) main.textContent = '保存中…'
+        // 主控整体替换配置。与后台共用写锁，保留引导状态及其他非面板字段。
+        function saveLatest() {
+          return fetchCurrentSettings().then(function (current) {
+            return fetch('/api/admin/theme/settings?theme=' + encodeURIComponent(THEME_SHORT), {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ ...current, ...payload }),
+            })
+          })
+        }
+        var request = navigator.locks ? navigator.locks.request('komari-theme-settings', saveLatest) : saveLatest()
+        request
+          .then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status)
+            return r.json()
+          })
+          .then(function (d) {
+            if (d && d.status && d.status !== 'success' && d.status !== 200) {
+              throw new Error(d.message || d.status)
+            }
+            toast('已保存，前台立即生效')
+          })
+          .catch(function (e) {
+            toast('保存失败：' + (e && e.message ? e.message : e) + '（请确认管理员会话未过期）', true)
+          })
+          .finally(function () {
+            saveButtons.forEach(function (b) {
+              b.disabled = false
+            })
+            if (main) main.textContent = mainText || '保存设置'
+          })
+      }
+
+      /* ---------- 导航（sticky + scroll spy） ---------- */
+      function buildNav() {
+        var nav = document.getElementById('topnav')
+        SCHEMA.groups.forEach(function (g, i) {
+          var a = el('a', { href: '#grp-' + i, text: g.group, 'data-idx': i })
+          // srcdoc iframe 的 base URL 继承主控地址，直接跳 #hash 会把 iframe 导航到主控
+          // 设置页造成重复嵌套——阻止默认跳转，改为 JS 平滑滚动
+          a.addEventListener('click', function (e) {
+            e.preventDefault()
+            var sec = document.getElementById('grp-' + i)
+            if (!sec) return
+            // -64px 对应吸顶导航高度，避免被遮挡
+            sec.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          })
+          nav.appendChild(a)
+        })
+        var links = Array.prototype.slice.call(nav.querySelectorAll('a'))
+        function onScroll() {
+          var active = 0
+          var doc = document.documentElement
+          // 页面已滚到底（末组之后内容不足一屏，组顶无法贴到 90px 锚点）时高亮最后一项
+          var atBottom = window.scrollY + window.innerHeight >= doc.scrollHeight - 2
+          if (atBottom) {
+            active = links.length - 1
+          } else {
+            links.forEach(function (a, i) {
+              var sec = document.getElementById('grp-' + i)
+              if (sec && sec.getBoundingClientRect().top <= 90) active = i
+            })
+          }
+          links.forEach(function (a, i) {
+            a.classList.toggle('active', i === active)
+          })
+        }
+        window.addEventListener('scroll', onScroll, { passive: true })
+        onScroll()
+      }
+
+      /* ---------- 启动 ---------- */
+      SCHEMA.groups.forEach(function (g) {
+        indexItems(g.items)
+      })
+      saveButtons = [document.getElementById('btn-save-nav')].filter(Boolean)
+      saveButtons.forEach(function (b) {
+        b.addEventListener('click', save)
+      })
+
+      Promise.all([
+        fetchCurrentSettings(),
+        fetchNodeNames().catch(function () {
+          return null
+        }),
+        fetchPingTaskNames().catch(function () {
+          return null
+        }),
+      ])
+        .then(function (rs) {
+          var settings = rs[0]
+          NODE_NAMES = rs[1]
+          PING_TASK_NAMES = rs[2]
+          applyAccent(settings && settings[ACCENT_KEY])
+          renderAll(settings)
+          buildNav()
+          document.addEventListener('input', function () {
+            refreshAllViz()
+          })
+          document.addEventListener('change', refreshAllViz, true)
+          document.addEventListener('click', function (e) {
+            if (e.target && e.target.closest && e.target.closest('.seg-chip')) setTimeout(refreshAllViz, 0)
+          })
+        })
+        .catch(function (e) {
+          var app = document.getElementById('app')
+          app.innerHTML = ''
+          app.appendChild(el('div', { class: 'loading', text: '读取配置失败：' + (e && e.message ? e.message : e) }))
+        })
+    </script>
+  </body>
+</html>

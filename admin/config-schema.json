@@ -1,0 +1,818 @@
+{
+  "groups": [
+    {
+      "group": "基础设置",
+      "items": [
+        {
+          "key": "dataUpdateInterval",
+          "name": "数据更新间隔",
+          "type": "number",
+          "default": 1,
+          "help": "实时数据的刷新间隔，单位：秒，建议 1–30"
+        },
+        {
+          "key": "debugMode",
+          "name": "调试模式（免刷新模式）",
+          "type": "switch",
+          "default": false,
+          "help": "保存后，主题设置将实时生效，无需刷新探针网页即可查看效果。每次同步多消耗约 3 KB 流量"
+        },
+        {
+          "key": "rpcTransportMode",
+          "name": "RPC 连接模式",
+          "type": "select",
+          "default": "websocket",
+          "options": "websocket,http",
+          "help": "前端与服务器的通信方式。默认 websocket，无法连接时改用 http"
+        },
+        {
+          "key": "defaultViewMode",
+          "name": "默认视图模式",
+          "type": "select",
+          "default": "compact",
+          "options": "card,compact,list",
+          "optionLabels": {
+            "card": "卡片",
+            "compact": "紧凑",
+            "list": "列表"
+          }
+        },
+        {
+          "key": "defaultThemeMode",
+          "name": "默认主题模式",
+          "type": "select",
+          "default": "dark",
+          "options": "auto,light,dark",
+          "help": "自动：按访客本地时间切换，8:00–20:00 为浅色",
+          "optionLabels": {
+            "auto": "自动",
+            "light": "浅色",
+            "dark": "深色"
+          }
+        }
+      ]
+    },
+    {
+      "group": "公告",
+      "items": [
+        {
+          "type": "toggle-section",
+          "key": "alertEnabled",
+          "name": "启用公告",
+          "default": false,
+          "help": "在首页显示公告",
+          "items": [
+            {
+              "key": "alertTitle",
+              "name": "公告标题",
+              "type": "string",
+              "default": ""
+            },
+            {
+              "key": "alertContent",
+              "name": "公告内容",
+              "type": "richtext",
+              "default": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "页面布局",
+      "items": [
+        {
+          "key": "summaryCardOrder",
+          "name": "头部卡片配置",
+          "type": "card-picker",
+          "default": "memory,disk,onlineNodes,totalTraffic,uploadSpeed,downloadSpeed",
+          "help": "点击选择并排序，未选择时显示默认 6 张"
+        },
+        {
+          "key": "pingNetworkOrder",
+          "name": "延迟监测排序",
+          "type": "pingtask-multi",
+          "default": "",
+          "help": "选择并排序延迟监测任务。列表视图显示前 3 项延迟，色卡显示所选任务的平均值"
+        },
+        {
+          "key": "offlineNodesLast",
+          "name": "离线节点后置",
+          "type": "switch",
+          "default": false,
+          "help": "离线节点排在列表末尾"
+        },
+        {
+          "key": "visitorInfoCardEnabled",
+          "name": "访客信息卡片",
+          "type": "switch",
+          "default": true,
+          "help": "显示访客的地区、设备与浏览器信息"
+        },
+        {
+          "key": "hideAdminEntryWhenLoggedOut",
+          "name": "隐藏后台入口",
+          "type": "switch",
+          "default": true,
+          "help": "未登录时隐藏顶部的后台入口"
+        },
+        {
+          "type": "toggle-section",
+          "key": "icpEnabled",
+          "name": "备案信息",
+          "default": false,
+          "help": "在页脚显示 ICP 备案号与公安备案号",
+          "items": [
+            {
+              "key": "icpNumber",
+              "name": "备案号",
+              "type": "string",
+              "default": "",
+              "help": "例如：京ICP备12345678号"
+            },
+            {
+              "key": "icpUrl",
+              "name": "备案跳转链接",
+              "type": "string",
+              "default": "https://beian.miit.gov.cn/",
+              "help": "点击备案号时打开的链接，留空则使用 beian.miit.gov.cn"
+            },
+            {
+              "key": "policeNumber",
+              "name": "公安备案号",
+              "type": "string",
+              "default": "",
+              "help": "例如：京公网安备 11010502000000号"
+            },
+            {
+              "key": "policeUrl",
+              "name": "公安备案跳转链接",
+              "type": "string",
+              "default": "",
+              "help": "点击公安备案号时打开的链接，留空则不跳转"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "group": "地球效果",
+      "items": [
+        {
+          "key": "earthViewMode",
+          "name": "头部展示模式",
+          "type": "select",
+          "default": "earth",
+          "options": "earth,earth-stop,maps,cards,hide",
+          "optionLabels": {
+            "earth": "自转地球",
+            "earth-stop": "静止地球",
+            "maps": "点状地图",
+            "cards": "仅卡片",
+            "hide": "隐藏"
+          }
+        },
+        {
+          "key": "earthArcMode",
+          "name": "地球连线模式",
+          "type": "select",
+          "default": "mesh",
+          "options": "mesh,visitor,specified,random",
+          "optionLabels": {
+            "mesh": "全互联",
+            "visitor": "汇聚至访客",
+            "specified": "汇聚至指定节点",
+            "random": "随机中心"
+          },
+          "depends": {
+            "key": "earthViewMode",
+            "value": [
+              "earth",
+              "earth-stop"
+            ]
+          }
+        },
+        {
+          "key": "earthArcCenterNode",
+          "name": "连线中心节点",
+          "type": "node-picker",
+          "default": "",
+          "depends": [
+            {
+              "key": "earthViewMode",
+              "value": [
+                "earth",
+                "earth-stop"
+              ]
+            },
+            {
+              "key": "earthArcMode",
+              "value": "specified"
+            }
+          ],
+          "help": "仅在「汇聚至指定节点」模式下生效。该节点无法定位地区时不显示连线"
+        },
+        {
+          "key": "earthArcOpacity",
+          "name": "地球连线不透明度",
+          "type": "percent",
+          "default": 70,
+          "depends": {
+            "key": "earthViewMode",
+            "value": [
+              "earth",
+              "earth-stop"
+            ]
+          }
+        },
+        {
+          "key": "earthClusterOverlayEnabled",
+          "name": "节点速率浮窗",
+          "type": "switch",
+          "default": false,
+          "help": "在地球上显示各地区的上下行速率合计",
+          "depends": {
+            "key": "earthViewMode",
+            "value": [
+              "earth",
+              "earth-stop"
+            ]
+          }
+        },
+        {
+          "type": "toggle-section",
+          "key": "earthArcBlinkEnabled",
+          "name": "连线随机闪烁",
+          "default": true,
+          "help": "连线默认隐藏，按下方参数随机亮起",
+          "items": [
+            {
+              "key": "earthArcBlinkProbability",
+              "name": "连线亮起概率",
+              "type": "percent",
+              "default": 50,
+              "help": "每秒判定一次"
+            },
+            {
+              "key": "earthArcBlinkDurationMin",
+              "name": "最短亮起时长",
+              "type": "number",
+              "default": 0.5,
+              "help": "单位：秒，范围 0.3–20，默认 0.5"
+            },
+            {
+              "key": "earthArcBlinkDurationMax",
+              "name": "最长亮起时长",
+              "type": "number",
+              "default": 2,
+              "help": "单位：秒，范围 0.3–20，默认 2"
+            }
+          ],
+          "depends": {
+            "key": "earthViewMode",
+            "value": [
+              "earth",
+              "earth-stop"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "group": "视觉效果",
+      "items": [
+        {
+          "key": "disablePageAnimation",
+          "name": "减弱过渡动画",
+          "type": "switch",
+          "default": false,
+          "help": "关闭页面入场动画、列表切换动画与日夜切换渐变"
+        },
+        {
+          "key": "smoothScroll",
+          "name": "平滑滚动",
+          "type": "switch",
+          "default": true
+        },
+        {
+          "key": "cardOutlineEnabled",
+          "name": "卡片描边",
+          "type": "switch",
+          "default": true,
+          "help": "为头部卡片与节点卡片添加 1px 描边"
+        },
+        {
+          "type": "glass-group",
+          "key": "summaryCardGlassGroup",
+          "family": "summary",
+          "name": "头部卡片毛玻璃",
+          "default": 0,
+          "help": "作用于首页统计卡片与详情页头部卡片。默认：半透明程度 60，毛玻璃效果 7"
+        },
+        {
+          "type": "glass-group",
+          "key": "nodeCardGlassGroup",
+          "family": "node",
+          "name": "节点卡片毛玻璃",
+          "default": 0,
+          "help": "作用于首页节点卡片与详情页图表卡片。默认：半透明程度 60，毛玻璃效果 7"
+        }
+      ]
+    },
+    {
+      "group": "自定义背景",
+      "items": [
+        {
+          "key": "useSvgBackground",
+          "name": "SVG 矢量背景",
+          "type": "switch",
+          "default": false,
+          "help": "无CDN、低流量服务器等，可选用矢量图背景（gzip后21KB），远小于默认墨冰图片背景（300KB）"
+        },
+        {
+          "type": "toggle-section",
+          "key": "backgroundEnabled",
+          "name": "启用自定义背景",
+          "default": false,
+          "help": "使用图片或视频作为背景",
+          "items": [
+            {
+              "key": "backgroundType",
+              "name": "背景类型",
+              "type": "select",
+              "default": "image",
+              "options": "image,video",
+              "optionLabels": {
+                "image": "图片",
+                "video": "视频"
+              }
+            },
+            {
+              "key": "lightBackgroundUrl",
+              "name": "浅色模式背景地址",
+              "type": "string",
+              "default": "",
+              "help": "不填写URL则使用默认图片",
+              "placeholder": "https://"
+            },
+            {
+              "key": "darkBackgroundUrl",
+              "name": "深色模式背景地址",
+              "type": "string",
+              "default": "",
+              "help": "不填写URL则使用默认图片",
+              "placeholder": "https://"
+            },
+            {
+              "key": "backgroundBlur",
+              "name": "背景毛玻璃效果",
+              "type": "strength",
+              "default": 0,
+              "help": "与卡片毛玻璃效果相同，不叠加底色。仅在开启自定义背景时生效"
+            }
+          ]
+        },
+        {
+          "key": "backgroundOverlayLight",
+          "name": "背景遮罩强度（浅色模式）",
+          "type": "percent",
+          "default": 0,
+          "help": "叠加白色遮罩以提亮背景，对所有背景类型生效"
+        },
+        {
+          "key": "backgroundOverlayDark",
+          "name": "背景遮罩强度（深色模式）",
+          "type": "percent",
+          "default": 35,
+          "preview": "background-overlay",
+          "help": "叠加黑色遮罩以压暗背景，对所有背景类型生效"
+        }
+      ]
+    },
+    {
+      "group": "高级自定义",
+      "items": [
+        {
+          "key": "networkQualityTextFollowSemanticColor",
+          "name": "三网数值按等级着色",
+          "type": "switch",
+          "default": false,
+          "help": "关闭时使用主要文字颜色，开启时使用等级颜色"
+        },
+        {
+          "type": "toggle-section",
+          "key": "customTierThresholdsEnabled",
+          "name": "自定义分级",
+          "default": false,
+          "help": "调整各等级对应的数值区间。各档上限须递增",
+          "items": [
+            {
+              "key": "loadThresholdWarn",
+              "name": "负载中载阈值",
+              "type": "number",
+              "default": 60,
+              "help": "占用率低于此值为低负载，达到后为中负载。范围 1–99，默认 60",
+              "row": "负载阈值（%）"
+            },
+            {
+              "key": "loadThresholdCrit",
+              "name": "负载高载阈值",
+              "type": "number",
+              "default": 80,
+              "help": "占用率达到此值为高负载。范围 1–100，默认 80",
+              "row": "负载阈值（%）"
+            },
+            {
+              "key": "pingLatencyExcellentMax",
+              "name": "延迟「优」档上限",
+              "type": "number",
+              "default": 30,
+              "help": "不超过此值为「优」。单位：ms，范围 1–10000，默认 30",
+              "row": "延迟上限（ms）"
+            },
+            {
+              "key": "pingLatencyFairMax",
+              "name": "延迟「良」档上限",
+              "type": "number",
+              "default": 80,
+              "help": "不超过此值为「良」。单位：ms，范围 1–10000，默认 80",
+              "row": "延迟上限（ms）"
+            },
+            {
+              "key": "pingLatencyMidMax",
+              "name": "延迟「中」档上限",
+              "type": "number",
+              "default": 150,
+              "help": "不超过此值为「中」。单位：ms，范围 1–10000，默认 150",
+              "row": "延迟上限（ms）"
+            },
+            {
+              "key": "pingLatencyWarnMax",
+              "name": "延迟「差」档上限",
+              "type": "number",
+              "default": 240,
+              "help": "不超过此值为「差」，超过为「劣」。单位：ms，范围 1–10000，默认 240",
+              "row": "延迟上限（ms）"
+            },
+            {
+              "key": "pingLossExcellentMax",
+              "name": "丢包「优」档上限",
+              "type": "number",
+              "default": 1,
+              "help": "不超过此值为「优」。单位：%，范围 0–100，默认 1",
+              "row": "丢包上限（%）"
+            },
+            {
+              "key": "pingLossFairMax",
+              "name": "丢包「良」档上限",
+              "type": "number",
+              "default": 3,
+              "help": "不超过此值为「良」。单位：%，范围 0–100，默认 3",
+              "row": "丢包上限（%）"
+            },
+            {
+              "key": "pingLossMidMax",
+              "name": "丢包「中」档上限",
+              "type": "number",
+              "default": 6,
+              "help": "不超过此值为「中」。单位：%，范围 0–100，默认 6",
+              "row": "丢包上限（%）"
+            },
+            {
+              "key": "pingLossWarnMax",
+              "name": "丢包「差」档上限",
+              "type": "number",
+              "default": 9,
+              "help": "不超过此值为「差」，超过为「劣」。单位：%，范围 0–100，默认 9",
+              "row": "丢包上限（%）"
+            }
+          ],
+          "gate": true
+        },
+        {
+          "type": "toggle-section",
+          "key": "customLoadColorEnabled",
+          "name": "自定义负载颜色",
+          "default": false,
+          "help": "调整负载条各等级的颜色",
+          "items": [
+            {
+              "key": "loadColorLowLight",
+              "name": "低负载颜色（浅色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #0b86b8（冰蓝）",
+              "fallback": "#0b86b8"
+            },
+            {
+              "key": "loadColorLowDark",
+              "name": "低负载颜色（深色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #45abda（冰蓝）",
+              "fallback": "#45abda"
+            },
+            {
+              "key": "loadColorMidLight",
+              "name": "中负载颜色（浅色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #ca7829（枫琥珀）",
+              "fallback": "#ca7829"
+            },
+            {
+              "key": "loadColorMidDark",
+              "name": "中负载颜色（深色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #ee9c55（枫琥珀）",
+              "fallback": "#ee9c55"
+            },
+            {
+              "key": "loadColorHighLight",
+              "name": "高负载颜色（浅色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #bd505e（玫红）",
+              "fallback": "#bd505e"
+            },
+            {
+              "key": "loadColorHighDark",
+              "name": "高负载颜色（深色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #e67886（玫红）",
+              "fallback": "#e67886"
+            }
+          ],
+          "gate": true,
+          "layout": "color-pairs"
+        },
+        {
+          "type": "toggle-section",
+          "key": "customPingColorEnabled",
+          "name": "自定义三网颜色",
+          "default": false,
+          "help": "调整网络质量条各等级的颜色",
+          "items": [
+            {
+              "key": "pingColorExcellentLight",
+              "name": "三网「优」颜色（浅色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #0b86b8（冰蓝）",
+              "fallback": "#0b86b8"
+            },
+            {
+              "key": "pingColorExcellentDark",
+              "name": "三网「优」颜色（深色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #45abda（冰蓝）",
+              "fallback": "#45abda"
+            },
+            {
+              "key": "pingColorFairLight",
+              "name": "三网「良」颜色（浅色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #349d79（苔青）",
+              "fallback": "#349d79"
+            },
+            {
+              "key": "pingColorFairDark",
+              "name": "三网「良」颜色（深色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #69c6a1（苔青）",
+              "fallback": "#69c6a1"
+            },
+            {
+              "key": "pingColorMidLight",
+              "name": "三网「中」颜色（浅色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #aba64e（苔金）",
+              "fallback": "#aba64e"
+            },
+            {
+              "key": "pingColorMidDark",
+              "name": "三网「中」颜色（深色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #d2ce7a（苔金）",
+              "fallback": "#d2ce7a"
+            },
+            {
+              "key": "pingColorWarnLight",
+              "name": "三网「差」颜色（浅色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #ca7829（枫琥珀）",
+              "fallback": "#ca7829"
+            },
+            {
+              "key": "pingColorWarnDark",
+              "name": "三网「差」颜色（深色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #ee9c55（枫琥珀）",
+              "fallback": "#ee9c55"
+            },
+            {
+              "key": "pingColorBadLight",
+              "name": "三网「劣」颜色（浅色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #bd505e（玫红）",
+              "fallback": "#bd505e"
+            },
+            {
+              "key": "pingColorBadDark",
+              "name": "三网「劣」颜色（深色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #e67886（玫红）",
+              "fallback": "#e67886"
+            },
+            {
+              "key": "pingColorNoDataLight",
+              "name": "三网「无数据」颜色（浅色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #899daa（冷灰）",
+              "fallback": "#899daa"
+            },
+            {
+              "key": "pingColorNoDataDark",
+              "name": "三网「无数据」颜色（深色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #607889（冷灰）",
+              "fallback": "#607889"
+            }
+          ],
+          "gate": true,
+          "layout": "color-pairs"
+        },
+        {
+          "type": "toggle-section",
+          "key": "customUplinkColorEnabled",
+          "name": "自定义上下行速率颜色",
+          "default": false,
+          "help": "作用于地球浮窗、头部卡片、列表速率列与详情页流量条",
+          "items": [
+            {
+              "key": "uplinkColorLight",
+              "name": "上行速率颜色（浅色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #087f95",
+              "fallback": "#087f95"
+            },
+            {
+              "key": "uplinkColorDark",
+              "name": "上行速率颜色（深色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #59bfd0",
+              "fallback": "#59bfd0"
+            },
+            {
+              "key": "downlinkColorLight",
+              "name": "下行速率颜色（浅色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #597fa2",
+              "fallback": "#597fa2"
+            },
+            {
+              "key": "downlinkColorDark",
+              "name": "下行速率颜色（深色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #8faed0",
+              "fallback": "#8faed0"
+            }
+          ],
+          "gate": true,
+          "layout": "color-pairs"
+        },
+        {
+          "type": "toggle-section",
+          "key": "customGlobeColorEnabled",
+          "name": "自定义地球在线/离线气泡颜色",
+          "default": false,
+          "help": "作用于地球与点状地图的在线/离线气泡",
+          "items": [
+            {
+              "key": "globeOnlineColorLight",
+              "name": "在线气泡颜色（浅色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #087f95",
+              "fallback": "#087f95"
+            },
+            {
+              "key": "globeOnlineColorDark",
+              "name": "在线气泡颜色（深色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #59bfd0",
+              "fallback": "#59bfd0"
+            },
+            {
+              "key": "globeOfflineColorLight",
+              "name": "离线气泡颜色（浅色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #bf4d58",
+              "fallback": "#bf4d58"
+            },
+            {
+              "key": "globeOfflineColorDark",
+              "name": "离线气泡颜色（深色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #de858b",
+              "fallback": "#de858b"
+            }
+          ],
+          "gate": true,
+          "layout": "color-pairs"
+        },
+        {
+          "type": "toggle-section",
+          "key": "customEarthArcColorEnabled",
+          "name": "自定义地球连线颜色",
+          "default": false,
+          "help": "调整地球连线的颜色",
+          "items": [
+            {
+              "key": "earthArcColorLight",
+              "name": "连线颜色（浅色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #0880a6",
+              "fallback": "#0880a6"
+            },
+            {
+              "key": "earthArcColorDark",
+              "name": "连线颜色（深色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #40c7e6",
+              "fallback": "#40c7e6"
+            }
+          ],
+          "gate": true,
+          "layout": "color-pairs"
+        },
+        {
+          "type": "toggle-section",
+          "key": "customFontColorEnabled",
+          "name": "自定义文字颜色",
+          "default": false,
+          "help": "主要文字用于节点名、标题与正文；次要文字用于标签与指标说明",
+          "items": [
+            {
+              "key": "normalTextColorLight",
+              "name": "次要文字颜色（浅色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #243c49",
+              "fallback": "#243c49"
+            },
+            {
+              "key": "normalTextColorDark",
+              "name": "次要文字颜色（深色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #c0d2dd",
+              "fallback": "#c0d2dd"
+            },
+            {
+              "key": "contrastTextColorLight",
+              "name": "主要文字颜色（浅色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #142e3c（深蓝灰）",
+              "fallback": "#142e3c"
+            },
+            {
+              "key": "contrastTextColorDark",
+              "name": "主要文字颜色（深色模式）",
+              "type": "color",
+              "default": "",
+              "help": "默认 #e4edf3（冰白）",
+              "fallback": "#e4edf3"
+            }
+          ],
+          "gate": true,
+          "layout": "color-pairs"
+        }
+      ],
+      "resettable": true
+    }
+  ]
+}
