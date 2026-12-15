@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { PingBucket as PingRecord } from '@/utils/pingMetrics'
 import { Icon } from '@iconify/vue'
 import dayjs from 'dayjs'
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
@@ -11,6 +12,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useBackgroundSurface } from '@/composables/useBackgroundSurface'
 import { useAppStore } from '@/stores/app'
 import { escapeTooltipText } from '@/utils/echarts' // 共享 ECharts 配置
+import { fetchPingMetrics, UnsupportedPingAggregation } from '@/utils/pingMetrics'
 import { cutPeakValues, interpolateNullsLinear } from '@/utils/recordHelper'
 import { getSharedRpc, RpcError } from '@/utils/rpc'
 
@@ -112,14 +114,6 @@ watch(availableViews, (views) => {
 
 // ==================== 类型定义 ====================
 
-interface PingRecord {
-  client: string
-  task_id: number
-  time: string
-  value: number
-  loss?: boolean
-}
-
 interface TaskInfo {
   id: number
   name: string
@@ -134,24 +128,6 @@ interface TaskInfo {
   latest?: number
   total?: number
   type?: string
-}
-
-interface MetricPoint {
-  time: string
-  value: number | null
-  tags?: Record<string, string>
-  tag?: Record<string, string>
-}
-
-interface MetricSeries {
-  metric_key: 'ping.latency_ms' | 'ping.loss'
-  tags?: Record<string, string>
-  tag?: Record<string, string>
-  points: MetricPoint[]
-}
-
-interface MetricQueryResponse {
-  series: MetricSeries[]
 }
 
 interface PingRecordsResponse {
@@ -197,53 +173,9 @@ function isMethodNotFoundError(err: unknown): boolean {
   return err instanceof RpcError && err.code === -32601
 }
 
-function getMetricTaskId(series: MetricSeries, point: MetricPoint): number | null {
-  const taskId = Number(
-    point.tags?.task_id
-    ?? series.tags?.task_id
-    ?? point.tag?.task_id
-    ?? series.tag?.task_id,
-  )
-
-  return Number.isInteger(taskId) ? taskId : null
-}
-
 async function fetchMetricRecords(uuid: string, hours: number): Promise<PingChartData> {
-  const [metricResult, statsResult] = await Promise.all([
-    rpc.getClient().call<MetricQueryResponse>('public:queryMetrics', {
-      metric_keys: ['ping.latency_ms', 'ping.loss'],
-      entity_id: uuid,
-      hours,
-      downsample: true,
-      max_points: 500,
-      aggregation: 'avg',
-    }),
-    rpc.getPingMetricStats(hours, uuid),
-  ])
-
-  // 同一时间桶可以同时有有效延迟和丢包。按任务、时间合并，不依赖序列顺序。
-  const buckets = new Map<string, PingRecord>()
-  for (const series of metricResult?.series ?? []) {
-    for (const point of series.points ?? []) {
-      const taskId = getMetricTaskId(series, point)
-      if (taskId === null || point.value === null)
-        continue
-
-      const isLoss = series.metric_key === 'ping.loss'
-      if (isLoss && point.value <= 0)
-        continue
-
-      const key = `${taskId}:${point.time}`
-      const record = buckets.get(key) ?? { client: uuid, task_id: taskId, time: point.time, value: -1, loss: false }
-      if (isLoss || point.value < 0)
-        record.loss = true
-      else
-        record.value = point.value
-      buckets.set(key, record)
-    }
-  }
-
-  const metricTasks = (statsResult?.stats ?? []).map(task => ({
+  const { records, stats } = await fetchPingMetrics(hours, uuid)
+  const metricTasks = stats.map(task => ({
     id: Number(task.task_id),
     name: task.name || `Ping ${task.task_id}`,
     interval: task.interval ?? 60,
@@ -259,7 +191,7 @@ async function fetchMetricRecords(uuid: string, hours: number): Promise<PingChar
     type: task.type,
   })).filter(task => Number.isInteger(task.id))
 
-  return { records: Array.from(buckets.values()), tasks: metricTasks }
+  return { records, tasks: metricTasks }
 }
 
 async function fetchLegacyRecords(uuid: string, hours: number): Promise<PingChartData> {
@@ -297,7 +229,7 @@ async function fetchRecords() {
         metricRpcSupported = true
       }
       catch (err) {
-        if (!isMethodNotFoundError(err))
+        if (!isMethodNotFoundError(err) && !(err instanceof UnsupportedPingAggregation))
           throw err
 
         metricRpcSupported = false

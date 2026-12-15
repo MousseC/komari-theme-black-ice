@@ -1,7 +1,9 @@
 import type { MaybeRefOrGetter } from 'vue'
-import type { PingMetricTaskStats, PingRecord } from '@/utils/rpc'
+import type { PingBucket as PingRecord } from '@/utils/pingMetrics'
+import type { PingMetricTaskStats } from '@/utils/rpc'
 import { useThrottleFn } from '@vueuse/core'
 import { computed, onScopeDispose, ref, shallowRef, toValue, watch } from 'vue'
+import { fetchPingMetrics } from '@/utils/pingMetrics'
 import { getSharedRpc } from '@/utils/rpc'
 
 export interface NodePingHistoryPoint {
@@ -54,7 +56,7 @@ export interface NodePingPerTaskStat {
 }
 
 export const NODE_PING_BAR_COUNT = 10
-const CACHE_VERSION = 8
+const CACHE_VERSION = 9
 const CACHE_KEY_PREFIX = 'komari-theme-blackice:node-ping-stats'
 const FULL_LOSS_EPSILON = 1e-6
 const PING_RECORD_REFRESH_INTERVAL_MS = 60_000
@@ -203,13 +205,23 @@ async function loadSharedPingRecords(entry: SharedPingRecordsEntry, hours: numbe
 
   entry.promise = (async () => {
     try {
-      // 质量条仍用历史样本，数值与详情页共用服务端统计。旧主控缺少统计接口时回退。
-      const [result, metrics] = await Promise.all([
-        rpc.getClient().call<SharedPingRecordsResponse>('common:getRecords', { type: 'ping', hours }),
-        rpc.getPingMetricStats(hours).catch(() => null),
-      ])
+      // 首页与详情共用同一组样本和统计口径。旧主控仍可使用历史记录接口。
+      let result: SharedPingRecordsResponse
+      let stats: PingMetricTaskStats[]
+      try {
+        const metrics = await fetchPingMetrics(hours)
+        stats = metrics.stats
+        result = {
+          records: metrics.records,
+          tasks: stats.map(stat => ({ id: Number(stat.task_id), name: stat.name ?? '' })),
+        }
+      }
+      catch {
+        result = await rpc.getClient().call<SharedPingRecordsResponse>('common:getRecords', { type: 'ping', hours })
+        stats = []
+      }
       const metricsByClient = new Map<string, PingMetricTaskStats[]>()
-      for (const stat of metrics?.stats ?? []) {
+      for (const stat of stats) {
         if (!stat.entity_id || !Number.isInteger(Number(stat.task_id)) || !isFiniteNumber(stat.loss))
           continue
         const clientStats = metricsByClient.get(stat.entity_id) ?? []
@@ -297,14 +309,18 @@ function buildPingHistory(records: PingRecord[]): NodePingHistoryPoint[] {
     const bucketRecords = sortedRecords.filter(
       record => record.timestamp >= startTime && record.timestamp < endTime,
     )
-    const validLatencyRecords = bucketRecords.filter(record => record.value >= 0)
-    const lostCount = bucketRecords.length - validLatencyRecords.length
-    const latency = validLatencyRecords.length
-      ? average(validLatencyRecords.map(record => record.value))
-      : null
-    const loss = bucketRecords.length
-      ? lostCount / bucketRecords.length * 100
-      : null
+    let count = 0
+    let lost = 0
+    let sum = 0
+    for (const record of bucketRecords) {
+      const samples = record.count ?? 1
+      const failures = record.lost ?? (record.value < 0 ? 1 : 0)
+      count += samples
+      lost += failures
+      sum += record.value * (samples - failures)
+    }
+    const latency = count > lost ? sum / (count - lost) : null
+    const loss = count ? lost / count * 100 : null
 
     return {
       time: new Date(startTime).toISOString(),
